@@ -1,0 +1,44 @@
+# Pinned Collabora CODE base with GramX branding overlays.
+# Includes track-changes ExtractDocumentStructure support.
+ARG CODE_TAG=26.04.2.1.1
+FROM collabora/code:${CODE_TAG}
+
+USER root
+
+COPY branding/ /poc-branding/
+COPY scripts/patch-cache-bust.sh /poc-patch-cache-bust.sh
+COPY scripts/patch-cool-html.sh /poc-patch-cool-html.sh
+
+RUN set -eux; \
+  chmod +x /poc-patch-cache-bust.sh /poc-patch-cool-html.sh; \
+  for base in /usr/share/coolwsd/browser /opt/cool/share/browser; do \
+    if [ -d "$base" ]; then \
+      find "$base" -maxdepth 1 -type d | while read -r dest; do \
+        [ -f "$dest/cool.html" ] || [ -f "$dest/bundle.js" ] || [ "$(basename "$dest")" = "dist" ] || continue; \
+        cp -f /poc-branding/branding.css "$dest/branding.css"; \
+        cp -f /poc-branding/branding-desktop.css "$dest/branding-desktop.css" 2>/dev/null || true; \
+        cp -f /poc-branding/branding.js "$dest/branding.js"; \
+        mkdir -p "$dest/branding"; \
+        cp -f /poc-branding/branding.css "$dest/branding/branding.css"; \
+        cp -f /poc-branding/branding.js "$dest/branding/branding.js"; \
+        if [ -d /poc-branding/icons ] && [ -d "$dest/images" ]; then \
+          cp -f /poc-branding/icons/*.svg "$dest/images/" 2>/dev/null || true; \
+          echo "custom icons: $dest/images"; \
+        fi; \
+        chown cool:cool "$dest/branding.css" "$dest/branding.js" 2>/dev/null || true; \
+        echo "branded: $dest"; \
+      done; \
+    fi; \
+  done; \
+  /poc-patch-cache-bust.sh; \
+  /poc-patch-cool-html.sh
+
+# coolwsd sets DISABLE_REDLINE=1 unless per_document.redlining_as_comments=true
+RUN printf '%s\n' \
+  '#!/bin/bash' \
+  'unset DISABLE_REDLINE' \
+  'exec /start-collabora-online.sh "$@"' \
+  > /poc-start.sh && chmod +x /poc-start.sh
+
+USER cool
+ENTRYPOINT ["/poc-start.sh"]

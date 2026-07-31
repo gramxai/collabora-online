@@ -1,5 +1,17 @@
 # Collabora Online
 
+> **GramX fork** of [CollaboraOnline/online](https://github.com/CollaboraOnline/online) for custom CODE image builds.
+>
+> Branch **`dev`** contains GramX branding overlays under [`gramx/`](./gramx/).
+> Build the branded image with:
+>
+> ```bash
+> git checkout dev
+> docker build -f gramx/Dockerfile -t gramx-collabora:dev gramx
+> ```
+>
+> See [`gramx/README.md`](./gramx/README.md) for run instructions.
+
 > [!IMPORTANT]
 > **About this repository.** Active development of Collabora Online has moved to our
 > Gerrit instance at **https://gerrit.collaboraoffice.com**, which is where the source code

@@ -1,0 +1,4559 @@
+/*
+ * GramX Docs POC — modern theme + changes panel
+ * Baked into CODE browser/dist/branding.css
+ */
+
+:root {
+  --gx-accent: #1A6BFF;
+  --gx-accent-dark: #1554CC;
+  --gx-accent-soft: rgba(26, 107, 255, 0.14);
+  --gx-accent-ring: rgba(26, 107, 255, 0.35);
+  --gx-surface: #ffffff;
+  --gx-surface-2: #f8fafc;
+  --gx-border: #e2e8f0;
+  --gx-text: #0f172a;
+  --gx-muted: #64748b;
+  --gx-danger: #e11d48;
+  --gx-ok: #059669;
+  --gx-radius: 12px;
+  --gx-radius-sm: 8px;
+  --gx-shadow: 0 10px 40px rgba(15, 23, 42, 0.12);
+  --gx-font: "DM Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+/* —— Global chrome —— */
+body,
+#document-container,
+#toolbar-wrapper,
+.notebookbar,
+.jsdialog-container,
+.ui-dialog,
+#sidebar-dock-wrapper {
+  font-family: var(--gx-font) !important;
+}
+
+#toolbar-up,
+.main-nav,
+.notebookbar-scroll-wrapper {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
+  border-bottom: 1px solid var(--gx-border) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset !important;
+}
+
+.notebookbar .uno.selected,
+.notebookbar .unobutton.selected,
+button.unobutton.selected,
+.notebookbar .unospan-selected {
+  background-color: var(--gx-accent-soft) !important;
+  border-radius: var(--gx-radius-sm) !important;
+  box-shadow: 0 0 0 1px var(--gx-accent-ring) !important;
+}
+
+.notebookbar .unotoolbutton,
+.notebookbar .unobutton,
+#toolbar-up .unobutton {
+  border-radius: var(--gx-radius-sm) !important;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.notebookbar .unotoolbutton:hover,
+.notebookbar .unobutton:hover {
+  background: var(--gx-accent-soft) !important;
+}
+
+/* Tabs */
+.notebookbar-tabs-container .ui-tab.selected,
+.notebookbar .ui-tab.selected {
+  color: var(--gx-accent-dark) !important;
+  border-bottom: 2px solid var(--gx-accent) !important;
+  font-weight: 600 !important;
+}
+
+/* Status bar — flat light bar (matches Cursor/reference; do not use accent gradient) */
+#toolbar-down {
+  background: #ffffff !important;
+  color: #3c4043 !important;
+  border-top: 1px solid #dfe1e5 !important;
+  min-height: 24px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+#toolbar-down * {
+  color: #3c4043 !important;
+}
+
+/* Sidebar */
+#sidebar-dock-wrapper,
+.sidebar__pane-wrapper,
+#document-sidebar {
+  background: var(--gx-surface-2) !important;
+  border-left: 1px solid var(--gx-border) !important;
+}
+.sidebar-panel,
+.sidebar-title {
+  border-radius: var(--gx-radius-sm) !important;
+}
+
+/* —— JSDialog / Manage Changes —— */
+.jsdialog-container,
+.lokdialog_container,
+.ui-dialog {
+  border-radius: var(--gx-radius) !important;
+  border: 1px solid var(--gx-border) !important;
+  box-shadow: var(--gx-shadow) !important;
+  overflow: hidden !important;
+  background: var(--gx-surface) !important;
+}
+
+.ui-dialog-titlebar,
+.jsdialog-header,
+.ui-widget-header {
+  background: var(--gx-surface-2) !important;
+  border-bottom: 1px solid var(--gx-border) !important;
+  color: var(--gx-text) !important;
+  font-weight: 600 !important;
+  padding: 10px 14px !important;
+}
+
+.ui-tab.jsdialog,
+.jsdialog .ui-tabs-tab {
+  border-radius: 999px !important;
+  padding: 4px 12px !important;
+  margin: 2px !important;
+}
+.ui-tab.jsdialog.selected,
+.jsdialog .ui-tabs-tab.selected {
+  background: var(--gx-accent) !important;
+  color: #fff !important;
+}
+
+.ui-treeview,
+.ui-treeview-entry {
+  border-radius: var(--gx-radius-sm) !important;
+}
+.ui-treeview-entry.selected,
+.ui-treeview-entry-selected {
+  background: var(--gx-accent-soft) !important;
+  outline: 1px solid var(--gx-accent-ring) !important;
+}
+
+button.ui-pushbutton,
+.jsdialog button,
+.ui-button,
+button.jsdialog {
+  border-radius: var(--gx-radius-sm) !important;
+  border: 1px solid var(--gx-border) !important;
+  background: var(--gx-surface) !important;
+  color: var(--gx-text) !important;
+  padding: 6px 12px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+button.ui-pushbutton:hover,
+.jsdialog button:hover {
+  background: var(--gx-surface-2) !important;
+  border-color: var(--gx-accent) !important;
+}
+button.ui-pushbutton.has-color,
+button.button-primary,
+#ok,
+button[id*="ok"],
+button[id*="close"].ui-pushbutton:last-child {
+  background: var(--gx-accent) !important;
+  border-color: var(--gx-accent-dark) !important;
+  color: #fff !important;
+}
+
+.ui-combobox,
+.ui-edit,
+input.jsdialog,
+select.jsdialog {
+  border-radius: var(--gx-radius-sm) !important;
+  border: 1px solid var(--gx-border) !important;
+  padding: 4px 8px !important;
+}
+
+/* —— GramX Changes side panel —— */
+#gramx-changes-root {
+  position: fixed !important;
+  top: 72px !important;
+  right: 12px !important;
+  z-index: 2147483646 !important;
+  width: 340px;
+  max-height: calc(100vh - 120px);
+  display: flex;
+  flex-direction: column;
+  background: var(--gx-surface);
+  border: 1px solid var(--gx-border);
+  border-radius: var(--gx-radius);
+  box-shadow: var(--gx-shadow);
+  overflow: hidden;
+  font-family: var(--gx-font);
+  color: var(--gx-text);
+}
+#gramx-changes-root.gx-hidden {
+  display: none !important;
+}
+.gx-header h2 {
+  margin: 0;
+  font-size: 14px;
+}
+.gx-iconbtn {
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.15);
+  border: 0;
+  color: #fff;
+  border-radius: 8px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.gx-header .gx-iconbtn + .gx-iconbtn {
+  margin-left: 0;
+}
+.gx-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  background: linear-gradient(135deg, var(--gx-accent-dark), var(--gx-accent));
+  color: #fff;
+}
+.gx-header h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+.gx-header .gx-count {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+.gx-header button {
+  background: rgba(255, 255, 255, 0.15);
+  border: 0;
+  color: #fff;
+  border-radius: 8px;
+  padding: 4px 8px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.gx-body {
+  overflow: auto;
+  padding: 10px;
+  flex: 1;
+  background: var(--gx-surface-2);
+}
+.gx-empty {
+  padding: 20px 12px;
+  text-align: center;
+  color: var(--gx-muted);
+  font-size: 13px;
+}
+.gx-card {
+  background: var(--gx-surface);
+  border: 1px solid var(--gx-border);
+  border-radius: var(--gx-radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.gx-card:hover,
+.gx-card.active {
+  border-color: var(--gx-accent);
+  box-shadow: 0 0 0 3px var(--gx-accent-soft);
+}
+.gx-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: 999px;
+  padding: 2px 8px;
+  margin-bottom: 6px;
+}
+.gx-kind.insert {
+  background: rgba(5, 150, 105, 0.12);
+  color: var(--gx-ok);
+}
+.gx-kind.delete {
+  background: rgba(225, 29, 72, 0.12);
+  color: var(--gx-danger);
+}
+.gx-kind.format,
+.gx-kind.other {
+  background: rgba(37, 99, 235, 0.12);
+  color: #2563eb;
+}
+.gx-desc {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--gx-text);
+  word-break: break-word;
+  margin: 0 0 6px;
+}
+.gx-meta {
+  font-size: 11px;
+  color: var(--gx-muted);
+}
+.gx-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid var(--gx-border);
+  background: var(--gx-surface);
+}
+.gx-actions button {
+  border-radius: var(--gx-radius-sm);
+  border: 1px solid var(--gx-border);
+  background: var(--gx-surface);
+  padding: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+.gx-actions button.primary {
+  background: var(--gx-accent);
+  border-color: var(--gx-accent-dark);
+  color: #fff;
+}
+.gx-actions button.danger {
+  color: var(--gx-danger);
+  border-color: rgba(225, 29, 72, 0.35);
+}
+.gx-fab {
+  position: fixed;
+  bottom: 40px;
+  right: 16px;
+  z-index: 1999;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gx-accent);
+  color: #fff;
+  padding: 12px 18px;
+  font-weight: 650;
+  font-family: var(--gx-font);
+  box-shadow: var(--gx-shadow);
+  cursor: pointer;
+  display: none;
+}
+.gx-fab.show {
+  display: inline-flex;
+}
+
+/* Enrich stock Manage Changes comment cells when we patch them */
+.ui-treeview-cell.gramx-enriched {
+  color: var(--gx-text) !important;
+  font-weight: 500 !important;
+  white-space: normal !important;
+}
+
+/* —— v3 panel additions: filters, search, per-card actions, avatars —— */
+
+#gramx-changes-root .gx-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--gx-border);
+  background: var(--gx-surface-2);
+}
+#gramx-changes-root .gx-chips {
+  display: flex;
+  gap: 6px;
+}
+#gramx-changes-root .gx-chip {
+  border: 1px solid var(--gx-border);
+  background: var(--gx-surface);
+  color: var(--gx-muted);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+#gramx-changes-root .gx-chip:hover {
+  border-color: var(--gx-accent);
+  color: var(--gx-accent-dark);
+}
+#gramx-changes-root .gx-chip.active {
+  background: var(--gx-accent-soft);
+  border-color: var(--gx-accent);
+  color: var(--gx-accent-dark);
+}
+#gramx-changes-root .gx-search {
+  border: 1px solid var(--gx-border);
+  border-radius: var(--gx-radius-sm);
+  padding: 5px 10px;
+  font-size: 12px;
+  font-family: var(--gx-font);
+  outline: none;
+  background: var(--gx-surface);
+  color: var(--gx-text);
+}
+#gramx-changes-root .gx-search:focus {
+  border-color: var(--gx-accent);
+  box-shadow: 0 0 0 2px var(--gx-accent-ring);
+}
+
+#gramx-changes-root .gx-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#gramx-changes-root .gx-card-btns {
+  display: none;
+  gap: 4px;
+}
+#gramx-changes-root .gx-card:hover .gx-card-btns,
+#gramx-changes-root .gx-card.active .gx-card-btns {
+  display: inline-flex;
+}
+#gramx-changes-root .gx-mini {
+  border: 1px solid var(--gx-border);
+  background: var(--gx-surface);
+  border-radius: 6px;
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.12s ease;
+}
+#gramx-changes-root .gx-mini.ok:hover {
+  background: var(--gx-ok);
+  border-color: var(--gx-ok);
+  color: #fff;
+}
+#gramx-changes-root .gx-mini.no:hover {
+  background: var(--gx-danger);
+  border-color: var(--gx-danger);
+  color: #fff;
+}
+
+#gramx-changes-root .gx-comment {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--gx-muted);
+  font-style: italic;
+}
+
+#gramx-changes-root .gx-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font-size: 8px;
+  font-weight: 700;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+/* Soft pastel avatar chips (dark initials on light bg) */
+.gx-author-0 { background: #dbeafe; color: #1e40af; }
+.gx-author-1 { background: #ede9fe; color: #5b21b6; }
+.gx-author-2 { background: #fce7f3; color: #9d174d; }
+.gx-author-3 { background: #ffedd5; color: #9a3412; }
+.gx-author-4 { background: #e0e7ff; color: #3730a3; }
+.gx-author-5 { background: #d1fae5; color: #065f46; }
+.gx-author-6 { background: #fee2e2; color: #991b1b; }
+.gx-author-7 { background: #e2e8f0; color: #334155; }
+
+/* —— v4: summary bar, author groups, Manage Changes modal —— */
+
+#gramx-changes-root .gx-summary {
+	display: flex;
+	gap: 6px;
+	padding: 4px 10px 0 10px;
+	flex-wrap: wrap;
+}
+#gramx-changes-root .gx-sum {
+	font-size: 11px;
+	font-weight: 600;
+	border-radius: 8px;
+	padding: 1px 7px;
+	background: rgba(100, 116, 139, 0.12);
+	color: #475569;
+}
+#gramx-changes-root .gx-sum.ins { background: rgba(26, 107, 255, 0.14); color: #1554CC; }
+#gramx-changes-root .gx-sum.del { background: rgba(220, 38, 38, 0.12); color: #b91c1c; }
+#gramx-changes-root .gx-sum.fmt { background: rgba(37, 99, 235, 0.12); color: #1d4ed8; }
+
+#gramx-changes-root .gx-chip.gx-chip-group.active {
+	background: #1A6BFF;
+	color: #fff;
+	border-color: #1A6BFF;
+}
+
+#gramx-changes-root .gx-group-header {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 8px;
+	margin: 8px 0 2px 0;
+	border-radius: 8px;
+	background: rgba(26, 107, 255, 0.08);
+	font-size: 12px;
+	font-weight: 600;
+}
+#gramx-changes-root .gx-group-name { flex: 1 1 auto; }
+#gramx-changes-root .gx-group-count {
+	background: rgba(100, 116, 139, 0.18);
+	border-radius: 8px;
+	padding: 0 7px;
+	font-size: 11px;
+}
+#gramx-changes-root .gx-group-header .gx-mini { opacity: 1; }
+
+#gramx-changes-root .gx-iconbtn.wide {
+	width: auto;
+	padding: 0 8px;
+	font-size: 11px;
+	font-weight: 600;
+}
+
+/* modal */
+.gx-modal-overlay {
+	position: fixed;
+	inset: 0;
+	background: rgba(15, 23, 42, 0.45);
+	z-index: 100000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+.gx-modal-overlay.gx-hidden { display: none; }
+
+.gx-modal {
+	width: min(860px, 92vw);
+	max-height: 84vh;
+	display: flex;
+	flex-direction: column;
+	background: #fff;
+	border-radius: 14px;
+	box-shadow: 0 24px 64px rgba(15, 23, 42, 0.35);
+	overflow: hidden;
+}
+.gx-modal-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 12px 16px;
+	border-bottom: 1px solid #e2e8f0;
+	background: #f8fafc;
+}
+.gx-modal-header h2 {
+	flex: 1 1 auto;
+	margin: 0;
+	font-size: 15px;
+	font-weight: 700;
+	color: #0f172a;
+}
+.gx-modal-body {
+	overflow: auto;
+	flex: 1 1 auto;
+}
+.gx-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 12.5px;
+}
+.gx-table thead th {
+	position: sticky;
+	top: 0;
+	background: #fff;
+	text-align: left;
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: #64748b;
+	padding: 8px 12px;
+	border-bottom: 2px solid #e2e8f0;
+	z-index: 1;
+}
+.gx-table td {
+	padding: 7px 12px;
+	border-bottom: 1px solid #f1f5f9;
+	color: #0f172a;
+	vertical-align: middle;
+	white-space: nowrap;
+}
+.gx-table .gx-td-desc,
+.gx-table .gx-td-comment {
+	max-width: 280px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.gx-table .gx-row { cursor: pointer; }
+.gx-table .gx-row:nth-child(even) td { background: #fafbfd; }
+.gx-table .gx-row:hover td { background: rgba(26, 107, 255, 0.07); }
+.gx-table .gx-row.active td { background: rgba(26, 107, 255, 0.14); }
+.gx-table .gx-td-actions .gx-mini { opacity: 1; margin-right: 4px; }
+
+.gx-modal-details {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	padding: 10px 16px;
+	border-top: 1px solid #e2e8f0;
+	background: #f8fafc;
+	font-size: 12.5px;
+	min-height: 30px;
+}
+.gx-modal-details .gx-details-meta { color: #475569; }
+.gx-modal-details .gx-details-desc {
+	flex-basis: 100%;
+	font-weight: 600;
+	color: #0f172a;
+}
+.gx-modal-details .gx-details-comment { flex-basis: 100%; color: #334155; }
+.gx-modal-actions {
+	border-top: 1px solid #e2e8f0;
+}
+
+/* —— v5: beautiful Tracked Changes section ——————————————————— */
+
+#gramx-changes-root {
+	border-radius: 16px;
+	border: 1px solid rgba(148, 163, 184, 0.25);
+	box-shadow: 0 18px 44px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08);
+	overflow: hidden;
+	background: #ffffff;
+}
+
+/* gradient header with icon + subtitle */
+#gramx-changes-root .gx-header {
+	background: linear-gradient(135deg, #1554CC 0%, #1A6BFF 55%, #4D8FFF 100%);
+	color: #fff;
+	padding: 12px 14px;
+	align-items: center;
+	gap: 10px;
+}
+#gramx-changes-root .gx-logo {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 9px;
+	background: rgba(255, 255, 255, 0.18);
+	color: #fff;
+	flex-shrink: 0;
+}
+#gramx-changes-root .gx-titles { flex: 1 1 auto; min-width: 0; }
+#gramx-changes-root .gx-titles h2 {
+	margin: 0;
+	font-size: 13.5px;
+	font-weight: 700;
+	letter-spacing: 0.01em;
+	color: #fff;
+}
+#gramx-changes-root .gx-subtitle {
+	display: block;
+	font-size: 10.5px;
+	color: rgba(255, 255, 255, 0.75);
+	margin-top: 1px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+#gramx-changes-root .gx-header .gx-count {
+	background: rgba(255, 255, 255, 0.22);
+	color: #fff;
+	font-weight: 700;
+}
+#gramx-changes-root .gx-header .gx-iconbtn {
+	background: rgba(255, 255, 255, 0.14);
+	border: none;
+	color: #fff;
+	transition: background 0.15s ease;
+}
+#gramx-changes-root .gx-header .gx-iconbtn:hover {
+	background: rgba(255, 255, 255, 0.3);
+}
+
+/* summary pills */
+#gramx-changes-root .gx-summary { padding: 8px 12px 0 12px; }
+
+/* timeline day separators */
+#gramx-changes-root .gx-day {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 12px 2px 6px 2px;
+}
+#gramx-changes-root .gx-day-line {
+	flex: 1 1 auto;
+	height: 1px;
+	background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.45), transparent);
+}
+#gramx-changes-root .gx-day-label {
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: #64748b;
+	background: rgba(148, 163, 184, 0.12);
+	border-radius: 8px;
+	padding: 2px 9px;
+	white-space: nowrap;
+}
+
+/* redesigned cards: left accent per kind, soft elevation, slide-in */
+#gramx-changes-root .gx-card {
+	position: relative;
+	border: 1px solid rgba(148, 163, 184, 0.22);
+	border-left-width: 3px;
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+	transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+	animation: gx-slide-in 0.22s ease both;
+}
+@keyframes gx-slide-in {
+	from { opacity: 0; transform: translateY(5px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+#gramx-changes-root .gx-card:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+}
+#gramx-changes-root .gx-card.active {
+	border-color: #1A6BFF;
+	box-shadow: 0 0 0 2px rgba(26, 107, 255, 0.22), 0 6px 18px rgba(26, 107, 255, 0.12);
+}
+#gramx-changes-root .gx-card.gx-k-insert { border-left-color: #1A6BFF; }
+#gramx-changes-root .gx-card.gx-k-delete { border-left-color: #dc2626; }
+#gramx-changes-root .gx-card.gx-k-format,
+#gramx-changes-root .gx-card.gx-k-other { border-left-color: #2563eb; }
+
+/* kind icon bubble + refined badge */
+#gramx-changes-root .gx-kind-ico {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	border-radius: 7px;
+	font-size: 11px;
+	font-weight: 800;
+	margin-right: 6px;
+	flex-shrink: 0;
+}
+#gramx-changes-root .gx-kind-ico.insert { background: rgba(26, 107, 255, 0.14); color: #1554CC; }
+#gramx-changes-root .gx-kind-ico.delete { background: rgba(220, 38, 38, 0.12); color: #b91c1c; }
+#gramx-changes-root .gx-kind-ico.format,
+#gramx-changes-root .gx-kind-ico.other { background: rgba(37, 99, 235, 0.12); color: #1d4ed8; }
+#gramx-changes-root .gx-kind {
+	text-transform: uppercase;
+	font-size: 9.5px;
+	letter-spacing: 0.07em;
+	font-weight: 800;
+	border-radius: 6px;
+}
+
+/* change text: highlight quoted fragments like Insert "hello" */
+#gramx-changes-root .gx-desc {
+	font-size: 12.5px;
+	line-height: 1.45;
+	color: #1e293b;
+}
+#gramx-changes-root .gx-card.gx-k-delete .gx-desc { color: #7f1d1d; }
+#gramx-changes-root .gx-card.gx-k-insert .gx-desc { color: #123B8C; }
+
+/* meta row */
+#gramx-changes-root .gx-meta {
+	font-size: 11px;
+	color: #64748b;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+/* scrollbar */
+#gramx-changes-root .gx-body::-webkit-scrollbar { width: 8px; }
+#gramx-changes-root .gx-body::-webkit-scrollbar-thumb {
+	background: rgba(148, 163, 184, 0.4);
+	border-radius: 8px;
+}
+#gramx-changes-root .gx-body::-webkit-scrollbar-thumb:hover {
+	background: rgba(148, 163, 184, 0.65);
+}
+
+/* empty state */
+#gramx-changes-root .gx-empty-state {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	padding: 34px 18px;
+	color: #94a3b8;
+}
+#gramx-changes-root .gx-empty-title {
+	margin: 12px 0 4px 0;
+	font-size: 13px;
+	font-weight: 700;
+	color: #475569;
+}
+#gramx-changes-root .gx-empty-sub {
+	margin: 0;
+	font-size: 11.5px;
+	line-height: 1.55;
+	max-width: 220px;
+}
+#gramx-changes-root .gx-empty-sub b { color: #1554CC; }
+
+/* action bar */
+#gramx-changes-root .gx-actions {
+	background: #f8fafc;
+	border-top: 1px solid rgba(148, 163, 184, 0.25);
+}
+#gramx-changes-root .gx-actions button {
+	border-radius: 9px;
+	font-weight: 600;
+	transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+#gramx-changes-root .gx-actions button:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+}
+#gramx-changes-root #gx-accept-all {
+	background: #1A6BFF;
+	border-color: #1A6BFF;
+	color: #fff;
+}
+#gramx-changes-root #gx-reject-all {
+	background: #fff;
+	border: 1px solid rgba(220, 38, 38, 0.5);
+	color: #b91c1c;
+}
+
+/* group headers polished */
+#gramx-changes-root .gx-group-header {
+	background: linear-gradient(90deg, rgba(26, 107, 255, 0.1), rgba(26, 107, 255, 0.03));
+	border: 1px solid rgba(26, 107, 255, 0.18);
+}
+
+/* —— v6: real edited text —— */
+
+.gx-quote {
+	font-style: italic;
+	font-weight: 600;
+	border-radius: 4px;
+	padding: 0 3px;
+}
+.gx-quote.insert { background: rgba(26, 107, 255, 0.1); color: #1554CC; }
+.gx-quote.delete {
+	background: rgba(220, 38, 38, 0.08);
+	color: #b91c1c;
+	text-decoration: line-through;
+}
+.gx-quote.format,
+.gx-quote.other { background: rgba(37, 99, 235, 0.08); color: #1d4ed8; }
+
+.gx-linkbtn {
+	background: none;
+	border: none;
+	padding: 0;
+	color: #1A6BFF;
+	text-decoration: underline;
+	cursor: pointer;
+	font-size: inherit;
+}
+.gx-linkbtn:hover { color: #1554CC; }
+
+#gramx-changes-root .gx-iconbtn.busy,
+.gx-modal .gx-iconbtn.busy {
+	opacity: 0.55;
+	cursor: wait;
+	animation: gx-pulse 1s ease-in-out infinite;
+}
+@keyframes gx-pulse {
+	0%, 100% { opacity: 0.55; }
+	50% { opacity: 0.9; }
+}
+
+/* —— v7: engine-extract context preview —— */
+.gx-modal-details .gx-details-ctx {
+	flex-basis: 100%;
+	font-size: 12px;
+	color: #64748b;
+	background: #fff;
+	border: 1px dashed rgba(148, 163, 184, 0.5);
+	border-radius: 8px;
+	padding: 6px 9px;
+	line-height: 1.5;
+}
+
+/* —— v8: minimal floating header (compact/classic mode) ——————————
+   Google-Docs-style pill toolbar. Only applies in classic UI mode
+   (docker-compose sets --o:user_interface.mode=classic). */
+
+/* hide only the document titlebar; the menubar stays (all menus available) */
+#document-titlebar,
+#document-header {
+	display: none !important;
+}
+
+/* soft page backdrop like the mockup */
+#document-container {
+	background: linear-gradient(120deg, #f8fafc 0%, #f6f7fb 60%, #fbeff5 100%);
+}
+
+/* the compact toolbar becomes a floating rounded pill */
+#toolbar-up {
+	background: #ffffff !important;
+	border: 1px solid #e5e7eb;
+	border-radius: 14px;
+	box-shadow: 0 8px 28px rgba(15, 23, 42, 0.1), 0 1px 3px rgba(15, 23, 42, 0.06);
+	margin: 10px auto 6px auto;
+	padding: 3px 10px;
+	width: fit-content;
+	max-width: calc(100vw - 40px);
+}
+#toolbar-up .ui-toolbar,
+#toolbar-up.ui-toolbar {
+	background: transparent !important;
+	border: none !important;
+}
+
+/* rounded hover states for tool items */
+#toolbar-up .ui-content.unotoolbutton:hover,
+#toolbar-up button:hover {
+	background: rgba(15, 23, 42, 0.06);
+	border-radius: 8px;
+}
+
+/* v11: keep ALL buttons — nothing hidden; extras collapse into the
+   toolbar's own overflow (⋮) automatically */
+
+/* subtle separators */
+#toolbar-up .ui-separator,
+#toolbar-up .separator {
+	background: #e5e7eb;
+	margin: 4px 6px;
+}
+
+/* comboboxes (font, size) — flat, borderless like the mockup */
+#toolbar-up .ui-combobox {
+	border: none;
+	background: transparent;
+	border-radius: 8px;
+}
+#toolbar-up .ui-combobox:hover {
+	background: rgba(15, 23, 42, 0.06);
+}
+
+/* —— v9: mockup-style margin change cards —— */
+
+.cool-annotation.gx-redline-card {
+	background: #ffffff !important;
+	border: 1px solid #eef0f4;
+	border-radius: 14px;
+	box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+	padding: 10px 12px;
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+.cool-annotation.gx-redline-card .cool-annotation-redline-content-wrapper,
+.cool-annotation.gx-redline-card .cool-annotation-content-wrapper {
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+}
+
+/* hide stock avatar image; show our colored initials circle */
+.cool-annotation.gx-redline-card .cool-annotation-img img {
+	display: none;
+}
+.gx-avatar-lg {
+	width: 30px !important;
+	height: 30px !important;
+	font-size: 12px !important;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	font-weight: 700;
+}
+
+/* author + date typography like the mockup */
+.cool-annotation.gx-redline-card .cool-annotation-content-author {
+	font-weight: 700;
+	font-size: 13px;
+	color: #0f172a;
+}
+.cool-annotation.gx-redline-card .cool-annotation-date {
+	font-size: 11px;
+	color: #94a3b8;
+}
+
+/* change text */
+.cool-annotation.gx-redline-card .gx-rl-text {
+	font-size: 13px;
+	line-height: 1.55;
+	color: #1e293b;
+	margin-top: 4px;
+}
+.gx-rl-del {
+	color: #dc2626;
+	font-weight: 600;
+}
+.gx-rl-ins {
+	color: #16a34a;
+	font-weight: 600;
+}
+
+/* —— v10: comment cards + edit/reply box polish —— */
+
+/* all comment cards share the mockup card look */
+.cool-annotation.gx-comment-card {
+	background: #ffffff !important;
+	border: 1px solid #eef0f4;
+	border-radius: 14px;
+	box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+	padding: 10px 12px;
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+.cool-annotation.gx-comment-card .cool-annotation-content-wrapper {
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+}
+.cool-annotation.gx-comment-card .cool-annotation-content-author {
+	font-weight: 700;
+	font-size: 13px;
+	color: #0f172a;
+}
+.cool-annotation.gx-comment-card .cool-annotation-date {
+	font-size: 11px;
+	color: #94a3b8;
+}
+.cool-annotation.gx-comment-card .cool-annotation-content {
+	font-size: 13px;
+	line-height: 1.55;
+	color: #1e293b;
+}
+.gx-no-stock-avatar img { display: none !important; }
+
+/* the comment text input (contenteditable) */
+.cool-annotation .cool-annotation-textarea {
+	background: #ffffff !important;
+	border: 1.5px solid #e2e8f0 !important;
+	border-radius: 10px !important;
+	padding: 8px 10px !important;
+	font-size: 13px;
+	line-height: 1.5;
+	color: #0f172a;
+	min-height: 56px;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.cool-annotation .cool-annotation-textarea:focus {
+	outline: none !important;
+	border-color: #1A6BFF !important;
+	box-shadow: 0 0 0 3px rgba(26, 107, 255, 0.15);
+}
+
+/* "Press Ctrl + Enter to post" hint */
+.cool-annotation .cool-annotation-edit .reply-hint,
+.cool-annotation .cool-annotation-edit div:not(.cool-annotation-textarea):not(:has(button)) {
+	font-size: 11px;
+	color: #94a3b8;
+}
+
+/* buttons: GramX blue primary pill + ghost cancel */
+.cool-annotation .annotation-button {
+	border-radius: 9px !important;
+	font-size: 12.5px;
+	font-weight: 600;
+	padding: 6px 14px;
+	border: 1px solid #e2e8f0;
+	background: #ffffff;
+	color: #475569;
+	cursor: pointer;
+	transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+.cool-annotation .annotation-button:hover {
+	background: #f8fafc;
+	transform: translateY(-1px);
+	box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1);
+}
+.cool-annotation .annotation-button.button-primary {
+	background: #1A6BFF !important;
+	border-color: #1A6BFF !important;
+	color: #ffffff !important;
+}
+.cool-annotation .annotation-button.button-primary:hover {
+	background: #1554CC !important;
+}
+
+/* —— v11: full toolbar, every icon styled uniformly ——————————— */
+
+/* minimal clean menubar above the pill (all menus kept) */
+#main-menu {
+	background: transparent !important;
+	border: none !important;
+	display: flex;
+	justify-content: center;
+}
+#main-menu > li > a {
+	font-size: 12.5px !important;
+	color: #475569 !important;
+	padding: 4px 10px !important;
+	border-radius: 8px;
+}
+#main-menu > li > a:hover,
+#main-menu > li > a.highlighted {
+	background: rgba(15, 23, 42, 0.06) !important;
+	color: #0f172a !important;
+}
+
+/* uniform sizing + rounded hover for EVERY tool item, incl. menubuttons,
+   color pickers, custom items and the overflow (⋮) button */
+#toolbar-up .ui-content.unotoolbutton,
+#toolbar-up .ui-content.unobutton,
+#toolbar-up .unotoolbutton,
+#toolbar-up .unobutton,
+#toolbar-up .ui-menubutton,
+#toolbar-up .menubutton,
+#toolbar-up .ui-colorlistbox,
+#toolbar-up .ui-overflow-button,
+#toolbar-up button {
+	border-radius: 8px !important;
+	border: none;
+	background: transparent;
+	transition: background 0.12s ease;
+	min-height: 28px;
+}
+#toolbar-up .ui-content.unotoolbutton:hover,
+#toolbar-up .unotoolbutton:hover,
+#toolbar-up .ui-menubutton:hover,
+#toolbar-up .menubutton:hover,
+#toolbar-up .ui-colorlistbox:hover,
+#toolbar-up .ui-overflow-button:hover,
+#toolbar-up button:hover {
+	background: rgba(15, 23, 42, 0.07) !important;
+}
+
+/* active/toggled state (e.g. Bold on) — soft GramX blue like the mockup */
+#toolbar-up .unotoolbutton.selected,
+#toolbar-up .unotoolbutton.active,
+#toolbar-up button.selected,
+#toolbar-up button.active {
+	background: rgba(26, 107, 255, 0.14) !important;
+	color: #1554CC !important;
+}
+
+/* comboboxes (font name, size, styles) — rounded pill outline like the mockup */
+#toolbar-up .ui-combobox {
+	border: 1.5px solid #e2e8f0 !important;
+	border-radius: 999px !important;
+	background: #fff !important;
+	padding: 1px 8px;
+	min-height: 26px;
+}
+#toolbar-up .ui-combobox:hover {
+	border-color: #cbd5e1 !important;
+	background: #fff !important;
+}
+#toolbar-up .ui-combobox input,
+#toolbar-up .ui-combobox .ui-combobox-content {
+	font-size: 12.5px;
+	color: #1e293b;
+}
+
+/* icons: slightly muted, darker on hover */
+#toolbar-up img.ui-content,
+#toolbar-up .unotoolbutton img {
+	opacity: 0.82;
+}
+#toolbar-up .unotoolbutton:hover img {
+	opacity: 1;
+}
+
+/* separators consistent everywhere */
+#toolbar-up .ui-separator,
+#toolbar-up .separator,
+#toolbar-up .vertical.separator {
+	background: #e5e7eb !important;
+	width: 1px;
+	margin: 5px 7px;
+}
+
+/* —— v12: sidebar (property deck) polish ————————————————— */
+
+/* deck background + breathing room */
+#sidebar-dock-wrapper,
+#sidebar-panel,
+.sidebar {
+  background: #f6f8fb !important;
+  border-left: 1px solid #e5e7eb !important;
+}
+#sidebar-dock-wrapper .sidebar-panel {
+  padding: 6px 8px !important;
+}
+
+/* each section (Style / Character / Paragraph) becomes a white card */
+#sidebar-dock-wrapper .ui-expander,
+#sidebar-dock-wrapper .ui-frame {
+  background: #ffffff;
+  border: 1px solid #eef0f4;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  margin: 6px 4px;
+  padding: 6px 8px;
+}
+
+/* section titles */
+#sidebar-dock-wrapper .ui-expander-label,
+#sidebar-dock-wrapper .ui-frame > .ui-frame-label {
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  color: #0f172a !important;
+  border-radius: 8px;
+  padding: 4px 6px;
+}
+#sidebar-dock-wrapper .ui-expander-label:hover {
+  background: rgba(15, 23, 42, 0.05);
+}
+
+/* field labels (Font Name, Spacing, Indent...) */
+#sidebar-dock-wrapper label.jsdialog:not(.ui-expander-label) {
+  font-size: 11.5px !important;
+  color: #64748b !important;
+  font-weight: 600;
+}
+
+/* comboboxes + spin fields: white rounded inputs (not gray) */
+#sidebar-dock-wrapper .ui-combobox,
+#sidebar-dock-wrapper .ui-edit,
+#sidebar-dock-wrapper .ui-spinfield,
+#sidebar-dock-wrapper input.jsdialog {
+  background: #ffffff !important;
+  border: 1.5px solid #e2e8f0 !important;
+  border-radius: 9px !important;
+  min-height: 26px;
+}
+#sidebar-dock-wrapper .ui-combobox:focus-within,
+#sidebar-dock-wrapper .ui-spinfield:focus-within,
+#sidebar-dock-wrapper input.jsdialog:focus {
+  border-color: #1A6BFF !important;
+  box-shadow: 0 0 0 3px rgba(26, 107, 255, 0.14);
+  outline: none !important;
+}
+#sidebar-dock-wrapper .spinfieldbutton-up,
+#sidebar-dock-wrapper .spinfieldbutton-down {
+  border-radius: 6px;
+}
+#sidebar-dock-wrapper .spinfieldbutton-up:hover,
+#sidebar-dock-wrapper .spinfieldbutton-down:hover {
+  background: rgba(15, 23, 42, 0.07);
+}
+
+/* icon buttons: consistent rounded hover + blue toggled state */
+#sidebar-dock-wrapper .unotoolbutton,
+#sidebar-dock-wrapper .unobutton,
+#sidebar-dock-wrapper .menubutton {
+  border-radius: 8px !important;
+  border: none !important;
+  background: transparent;
+  transition: background 0.12s ease;
+}
+#sidebar-dock-wrapper .unotoolbutton:hover,
+#sidebar-dock-wrapper .unobutton:hover,
+#sidebar-dock-wrapper .menubutton:hover {
+  background: rgba(15, 23, 42, 0.07) !important;
+}
+#sidebar-dock-wrapper .unotoolbutton.selected,
+#sidebar-dock-wrapper .unobutton.selected {
+  background: rgba(26, 107, 255, 0.14) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(26, 107, 255, 0.4) !important;
+  border-radius: 8px !important;
+}
+
+/* the small "open dialog" arrows on section headers */
+#sidebar-dock-wrapper .ui-expander .ui-button,
+#sidebar-dock-wrapper button.jsdialog {
+  border-radius: 8px !important;
+}
+
+/* scrollbar to match the rest */
+#sidebar-dock-wrapper ::-webkit-scrollbar { width: 8px; }
+#sidebar-dock-wrapper ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.4);
+  border-radius: 8px;
+}
+
+/* —— v13: sidebar spacing & alignment fixes ————————————————
+   Uniform button grid, no clipping, consistent gaps, blue focus. */
+
+/* deck padding so cards never touch the edges */
+#sidebar-dock-wrapper .sidebar-panel,
+#sidebar-dock-wrapper > div {
+  padding: 4px 6px !important;
+  box-sizing: border-box;
+}
+
+/* cards: consistent outer/inner spacing, never overflow the deck */
+#sidebar-dock-wrapper .ui-expander,
+#sidebar-dock-wrapper .ui-frame {
+  margin: 8px 2px !important;
+  padding: 8px 10px !important;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* every icon button: fixed 28x28, centered icon, even margins */
+#sidebar-dock-wrapper .unotoolbutton,
+#sidebar-dock-wrapper .unobutton,
+#sidebar-dock-wrapper .menubutton {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  margin: 2px !important;
+  padding: 0 !important;
+  box-sizing: border-box;
+}
+#sidebar-dock-wrapper .unotoolbutton img,
+#sidebar-dock-wrapper .unobutton img,
+#sidebar-dock-wrapper .menubutton img {
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+}
+
+/* split-button dropdown arrows: slim, attached to their buddy */
+#sidebar-dock-wrapper .arrowbackground,
+#sidebar-dock-wrapper .ui-toolbar-arrow {
+  width: 14px !important;
+  min-width: 14px;
+  height: 28px;
+  border-radius: 0 8px 8px 0 !important;
+  margin: 2px 2px 2px -2px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#sidebar-dock-wrapper .arrowbackground:hover {
+  background: rgba(15, 23, 42, 0.07);
+}
+
+/* rows of buttons: tidy wrap with even gaps */
+#sidebar-dock-wrapper .ui-toolbar,
+#sidebar-dock-wrapper .toolbox,
+#sidebar-dock-wrapper .ui-container.horizontal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px 0;
+  row-gap: 3px;
+}
+
+/* grid sections (Spacing / Indent): breathing room between rows */
+#sidebar-dock-wrapper .ui-grid {
+  row-gap: 6px !important;
+  column-gap: 8px !important;
+}
+
+/* kill the browser blue focus outline everywhere in the deck — blue ring instead */
+#sidebar-dock-wrapper *:focus,
+#sidebar-dock-wrapper *:focus-visible,
+#sidebar-dock-wrapper .ui-expander-label:focus,
+#sidebar-dock-wrapper .ui-expander:focus-within {
+  outline: none !important;
+}
+#sidebar-dock-wrapper .ui-expander-label:focus-visible,
+#sidebar-dock-wrapper .unotoolbutton:focus-visible,
+#sidebar-dock-wrapper .ui-combobox:focus-within {
+  box-shadow: 0 0 0 3px rgba(26, 107, 255, 0.25) !important;
+  border-radius: 8px;
+}
+
+/* comboboxes inside cards: fill width without spilling out */
+#sidebar-dock-wrapper .ui-combobox {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* icons: unified muted tone, full strength on hover */
+#sidebar-dock-wrapper img.ui-content {
+  opacity: 0.85;
+  transition: opacity 0.12s ease;
+}
+#sidebar-dock-wrapper .unotoolbutton:hover img.ui-content {
+  opacity: 1;
+}
+
+/* —— v14: panel header layout fixes (no wrap/overlap) —— */
+#gramx-changes-root .gx-header {
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  padding: 10px 12px !important;
+}
+#gramx-changes-root .gx-titles {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+#gramx-changes-root .gx-titles h2 {
+  font-size: 13px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#gramx-changes-root .gx-subtitle {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#gramx-changes-root .gx-header .gx-iconbtn {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  margin-left: 0 !important;
+}
+#gramx-changes-root .gx-header .gx-iconbtn.wide {
+  width: auto;
+  padding: 0 8px;
+}
+#gramx-changes-root .gx-header .gx-count {
+  flex: 0 0 auto;
+}
+#gramx-changes-root .gx-logo {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+}
+
+/* —— v15: Get changes button + status line —— */
+#gramx-changes-root .gx-get-changes {
+  margin: 8px 12px 0 12px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 10px;
+  background: #1A6BFF;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.12s ease;
+}
+#gramx-changes-root .gx-get-changes:hover {
+  background: #1554CC;
+  transform: translateY(-1px);
+}
+#gramx-changes-root .gx-statusline {
+  margin: 4px 12px 0 12px;
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+#gramx-changes-root .gx-statusline .ok { color: #1554CC; font-weight: 600; }
+#gramx-changes-root .gx-statusline .bad { color: #b91c1c; font-weight: 700; }
+
+/* —— v16: mockup-faithful pill toolbar + comment cards ——————————
+   Matches the reference screenshots: soft grey capsule toolbar,
+   black active chips, borderless style/font dropdowns, tight icon
+   gaps; comment cards with avatar + name/date stack + red/green diffs. */
+
+/* Hide classic menubar so the pill is the only chrome (mockup look) */
+#main-menu,
+.main-nav.hasnotebookbar,
+#document-titlebar,
+#document-header {
+  display: none !important;
+}
+
+#toolbar-wrapper,
+#toolbar-row {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  display: flex !important;
+  justify-content: center !important;
+  padding: 10px 16px 4px !important;
+}
+
+/* Soft lavender-grey capsule — not white, GramX blue accents */
+#toolbar-up,
+#toolbar-up .root-container.jsdialog {
+  background: #eef0f5 !important;
+  border: 1px solid #e3e6ee !important;
+  border-radius: 999px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  margin: 0 auto !important;
+  padding: 4px 10px !important;
+  width: fit-content !important;
+  max-width: calc(100vw - 32px) !important;
+  min-height: 40px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+#toolbar-up .ui-toolbar,
+#toolbar-up .toolbox,
+#toolbar-up .ui-container.horizontal,
+#toolbar-up .root-container > .ui-grid,
+#toolbar-up .root-container > .ui-container {
+  background: transparent !important;
+  border: none !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Icon buttons: tight 28px chips — never unhide Collabora's .hidden overflow clones */
+#toolbar-up .unotoolbutton:not(.hidden),
+#toolbar-up .ui-content.unotoolbutton:not(.hidden),
+#toolbar-up .unobutton:not(.hidden),
+#toolbar-up .ui-menubutton:not(.hidden),
+#toolbar-up .menubutton:not(.hidden),
+#toolbar-up .ui-colorlistbox:not(.hidden),
+#toolbar-up .ui-overflow-button:not(.hidden),
+#toolbar-up button.unotoolbutton:not(.hidden) {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  margin: 0 1px !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+}
+#toolbar-up .unotoolbutton.hidden,
+#toolbar-up .ui-content.unotoolbutton.hidden,
+#toolbar-up .hidden.unotoolbutton,
+#toolbar-up .unotoolbutton[id^="overflow-button-"].hidden {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  visibility: hidden !important;
+}
+
+/* Collabora's responsive overflow clones often stay mounted WITHOUT .hidden
+   and paint a second row of black chips. Hide them; keep the primary icons.
+   Specificity must beat `#toolbar-up .unotoolbutton:not(.hidden)`. */
+#toolbar-up .unotoolbutton[id^="overflow-button-"],
+#toolbar-up .ui-content.unotoolbutton[id^="overflow-button-"],
+#toolbar-up .unotoolbutton[id^="overflow-button-"]:not(.hidden),
+#toolbar-up .ui-content.unotoolbutton[id^="overflow-button-"]:not(.hidden),
+#toolbar-up [id^="overflow-button-"] {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  position: absolute !important;
+  left: -9999px !important;
+}
+#toolbar-up .unotoolbutton img,
+#toolbar-up .ui-content.unotoolbutton img,
+#toolbar-up .unobutton img,
+#toolbar-up .menubutton img {
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+  opacity: 0.78;
+}
+#toolbar-up .unotoolbutton:not(.hidden):hover,
+#toolbar-up .ui-content.unotoolbutton:not(.hidden):hover,
+#toolbar-up .menubutton:not(.hidden):hover,
+#toolbar-up .ui-overflow-button:not(.hidden):hover {
+  background: rgba(15, 23, 42, 0.07) !important;
+}
+#toolbar-up .unotoolbutton:hover img {
+  opacity: 1;
+}
+
+/* Active = GramX blue rounded square (Bold / Align / etc.) */
+#toolbar-up .unotoolbutton.selected,
+#toolbar-up .unotoolbutton.active,
+#toolbar-up .ui-content.unotoolbutton.selected {
+  background: #2663eb !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+#toolbar-up .unotoolbutton.selected > .unobutton,
+#toolbar-up .unotoolbutton.selected > button,
+#toolbar-up .unotoolbutton.active > .unobutton {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#toolbar-up .unotoolbutton.selected img,
+#toolbar-up .unotoolbutton.active img,
+#toolbar-up .ui-content.unotoolbutton.selected img {
+  opacity: 1;
+  filter: brightness(0) invert(1);
+}
+
+/* Split / color buttons (FontColor, Highlight, LineSpacing): keep arrow slim */
+#toolbar-up .unotoolbutton.has-dropdown:not(.hidden),
+#toolbar-up .unotoolbutton.unoFontColor:not(.hidden),
+#toolbar-up .unotoolbutton.unoCharBackColor:not(.hidden),
+#toolbar-up .unotoolbutton.unoBackColor:not(.hidden),
+#toolbar-up .unotoolbutton.linespacing:not(.hidden),
+#toolbar-up #fontcolorwriter13:not(.hidden),
+#toolbar-up #backcolor15:not(.hidden),
+#toolbar-up #linespacing:not(.hidden) {
+  width: auto !important;
+  min-width: 28px !important;
+  padding: 0 2px !important;
+  gap: 0 !important;
+}
+#toolbar-up .arrowbackground,
+#toolbar-up .ui-toolbar-arrow,
+#toolbar-up .unotoolbutton .arrow {
+  width: 12px !important;
+  min-width: 12px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 0.55;
+}
+
+/* Style / Font / Size dropdowns — borderless text + chevron (no pill outline) */
+#toolbar-up .ui-combobox,
+#toolbar-up #styles,
+#toolbar-up #fontnamecombobox,
+#toolbar-up #fontsizecombobox {
+  border: none !important;
+  background: transparent !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  padding: 2px 6px !important;
+  margin: 0 2px !important;
+  min-height: 28px !important;
+  height: 28px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+#toolbar-up .ui-combobox:hover {
+  background: rgba(15, 23, 42, 0.06) !important;
+}
+#toolbar-up .ui-combobox input,
+#toolbar-up .ui-combobox .ui-combobox-content,
+#toolbar-up .ui-combobox .ui-combobox-text {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #1e293b !important;
+  padding: 0 2px !important;
+  min-width: 0 !important;
+}
+#toolbar-up #styles,
+#toolbar-up #styles input,
+#toolbar-up #styles .ui-combobox-content {
+  max-width: 96px !important;
+  width: 96px !important;
+}
+#toolbar-up #fontnamecombobox,
+#toolbar-up #fontnamecombobox input,
+#toolbar-up #fontnamecombobox .ui-combobox-content {
+  max-width: 108px !important;
+  width: 108px !important;
+}
+#toolbar-up #fontsizecombobox,
+#toolbar-up #fontsizecombobox input,
+#toolbar-up #fontsizecombobox .ui-combobox-content {
+  max-width: 48px !important;
+  width: 48px !important;
+}
+#toolbar-up .ui-combobox .ui-combobox-button,
+#toolbar-up .ui-combobox .ui-combobox-down,
+#toolbar-up .ui-combobox button {
+  width: 14px !important;
+  min-width: 14px !important;
+  height: 20px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  opacity: 0.5;
+}
+
+/* Keep the capsule to one row */
+#toolbar-up,
+#toolbar-up .root-container.jsdialog,
+#toolbar-up .vertical.jsdialog {
+  flex-wrap: nowrap !important;
+  overflow: hidden !important;
+  max-height: 44px !important;
+}
+
+/* Editing / permission badge — tuck into the pill row instead of floating left */
+#permissionmode-container,
+#viewModeDropdownButton,
+.unotoolbutton.viewMode {
+  position: absolute !important;
+  top: 14px !important;
+  left: 16px !important;
+  z-index: 5;
+}
+#viewModeDropdownButton {
+  background: #eef0f5 !important;
+  border: 1px solid #e3e6ee !important;
+  border-radius: 999px !important;
+  padding: 0 10px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 32px !important;
+}
+#viewModeDropdownButton .unobutton {
+  background: transparent !important;
+  gap: 6px;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: #1e293b !important;
+}
+
+/* Separators: thinner gaps so groups read like the mockup */
+#toolbar-up .ui-separator,
+#toolbar-up .separator,
+#toolbar-up .vertical.separator,
+#toolbar-up .jsdialog.ui-separator.vertical {
+  width: 1px !important;
+  height: 16px !important;
+  margin: 0 6px !important;
+  padding: 0 !important;
+  background: #d5d9e2 !important;
+  align-self: center !important;
+}
+
+/* Soft page canvas */
+#document-container {
+  background: #f5f6fa !important;
+}
+
+/* —— Comment / track-change cards (second screenshot) —— */
+
+.cool-annotation.gx-redline-card,
+.cool-annotation.gx-comment-card {
+  background: #ffffff !important;
+  border: 1px solid #e8ebf0 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.07) !important;
+  padding: 12px 14px !important;
+  font-family: "DM Sans", "Inter", "Segoe UI", system-ui, sans-serif !important;
+  width: 280px !important;
+  max-width: 300px !important;
+  box-sizing: border-box !important;
+}
+
+.cool-annotation.gx-redline-card .cool-annotation-redline-content-wrapper,
+.cool-annotation.gx-redline-card .cool-annotation-content-wrapper,
+.cool-annotation.gx-comment-card .cool-annotation-content-wrapper {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.cool-annotation.gx-redline-card .cool-annotation-table,
+.cool-annotation.gx-comment-card .cool-annotation-table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+}
+
+/* Avatar cell */
+.cool-annotation.gx-redline-card .cool-annotation-img,
+.cool-annotation.gx-comment-card .cool-annotation-img {
+  width: 36px !important;
+  vertical-align: top !important;
+  padding: 0 10px 0 0 !important;
+  border: none !important;
+}
+.cool-annotation.gx-redline-card .cool-annotation-img img.avatar-img,
+.cool-annotation.gx-comment-card .cool-annotation-img img.avatar-img,
+.gx-no-stock-avatar img.avatar-img {
+  display: none !important;
+}
+
+.gx-avatar-lg {
+  width: 32px !important;
+  height: 32px !important;
+  font-size: 13px !important;
+  letter-spacing: 0;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50% !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+}
+
+/* Author + injected date stack */
+.cool-annotation.gx-redline-card .cool-annotation-author,
+.cool-annotation.gx-comment-card .cool-annotation-author {
+  vertical-align: middle !important;
+  padding: 0 !important;
+}
+.cool-annotation.gx-redline-card .cool-annotation-content-author,
+.cool-annotation.gx-comment-card .cool-annotation-content-author {
+  font-weight: 700 !important;
+  font-size: 13.5px !important;
+  color: #0f172a !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+}
+.cool-annotation .gx-meta-date,
+.cool-annotation.gx-redline-card .cool-annotation-date,
+.cool-annotation.gx-comment-card .cool-annotation-date {
+  display: block !important;
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  color: #94a3b8 !important;
+  margin-top: 2px !important;
+  line-height: 1.3 !important;
+}
+
+/* Hide original footer date (we mirror it under the name) */
+.cool-annotation.gx-redline-card .cool-annotation-footer,
+.cool-annotation.gx-comment-card .cool-annotation-footer {
+  display: none !important;
+}
+
+/* Hide noisy caption above body when we render gx-rl-text */
+.cool-annotation.gx-redline-card .cool-annotation-caption {
+  display: none !important;
+}
+
+/* Body / diff text */
+.cool-annotation.gx-redline-card .cool-annotation-content,
+.cool-annotation.gx-comment-card .cool-annotation-content {
+  margin-top: 10px !important;
+  padding: 0 !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  color: #1e293b !important;
+}
+.cool-annotation .gx-rl-text {
+  margin: 0 !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  color: #1e293b !important;
+}
+.gx-rl-del {
+  color: #dc2626 !important;
+  font-weight: 600 !important;
+}
+.gx-rl-ins {
+  color: #16a34a !important;
+  font-weight: 600 !important;
+}
+
+/* Accept / reject / menu: keep room for ⋮ on the right */
+.cool-annotation.gx-redline-card .cool-annotation-menubar,
+.cool-annotation.gx-comment-card .cool-annotation-menubar {
+  vertical-align: top !important;
+  padding: 0 0 0 4px !important;
+  width: auto !important;
+  min-width: 28px !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: flex-end !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.cool-annotation.gx-redline-card .cool-annotation-author,
+.cool-annotation.gx-comment-card .cool-annotation-author {
+  width: auto !important;
+  max-width: none !important;
+}
+.cool-annotation .cool-redline-accept-button,
+.cool-annotation .cool-redline-reject-button,
+.cool-annotation .cool-annotation-menu-redline,
+.cool-annotation .cool-annotation-menu-edit,
+.cool-annotation .cool-annotation-menu {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  border-radius: 6px !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+}
+.cool-annotation .cool-redline-accept-button:hover,
+.cool-annotation .cool-redline-reject-button:hover,
+.cool-annotation .cool-annotation-menu-redline:hover,
+.cool-annotation .cool-annotation-menu-edit:hover,
+.cool-annotation .cool-annotation-menu:hover {
+  opacity: 1;
+  background-color: rgba(15, 23, 42, 0.06) !important;
+}
+
+/* Soft pastel avatar chips — light bg + dark initials */
+.gx-author-0 { background: #dbeafe !important; color: #1e40af !important; }
+.gx-author-1 { background: #ede9fe !important; color: #5b21b6 !important; }
+.gx-author-2 { background: #fce7f3 !important; color: #9d174d !important; }
+.gx-author-3 { background: #ffedd5 !important; color: #9a3412 !important; }
+.gx-author-4 { background: #e0e7ff !important; color: #3730a3 !important; }
+.gx-author-5 { background: #d1fae5 !important; color: #065f46 !important; }
+.gx-author-6 { background: #fee2e2 !important; color: #991b1b !important; }
+.gx-author-7 { background: #e2e8f0 !important; color: #334155 !important; }
+
+/* —— v17: restore menubar, full-width toolbar, simple cards —— */
+
+/* Bring File / Edit / View / Insert / … back */
+#main-menu,
+.main-nav,
+.main-nav.hasnotebookbar,
+#main-menu.notebookbar {
+  display: flex !important;
+  visibility: visible !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid #e8ebf0 !important;
+  padding: 2px 10px !important;
+  margin: 0 !important;
+  align-items: center !important;
+  min-height: 28px !important;
+  justify-content: flex-start !important;
+}
+#main-menu > li > a {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #334155 !important;
+  padding: 4px 11px !important;
+  border-radius: 6px !important;
+}
+#main-menu > li > a:hover,
+#main-menu > li > a.highlighted {
+  background: rgba(15, 23, 42, 0.06) !important;
+  color: #0f172a !important;
+}
+
+/* Keep document titlebar hidden; menubar is enough */
+#document-titlebar,
+#document-header {
+  display: none !important;
+}
+
+/* Formatting bar: 100% width capsule (not fit-content) */
+#toolbar-wrapper,
+#toolbar-row {
+  justify-content: stretch !important;
+  padding: 6px 12px 8px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+#toolbar-up,
+#toolbar-up .root-container.jsdialog {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  border-radius: 999px !important;
+  box-sizing: border-box !important;
+}
+
+/* Editing / Review / presence — pin to the RIGHT of the menubar */
+.main-nav,
+.main-nav.hasnotebookbar {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  gap: 8px !important;
+}
+#main-menu {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  justify-content: flex-start !important;
+}
+
+#permissionmode-container,
+#viewModeDropdownButton,
+.unotoolbutton.viewMode {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+}
+
+/* Right cluster: avatars → Editing → Review (Record) */
+#userListHeader {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin-left: auto !important; /* push cluster to the right */
+  order: 2;
+  flex: 0 0 auto !important;
+  gap: 2px !important;
+}
+#viewMode,
+#permissionmode-container {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-left: 0 !important;
+  order: 3;
+  flex: 0 0 auto !important;
+}
+
+#viewModeDropdownButton {
+  background: #eef0f5 !important;
+  border: 1px solid #e3e6ee !important;
+  border-radius: 999px !important;
+  padding: 0 4px 0 10px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 32px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+/* Restore stock Collabora presence avatars in the HEADER only */
+#userListHeader img.avatar-img,
+#userListHeader img,
+.userlist-item img.avatar-img {
+  display: inline-block !important;
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  border: 2px solid #fff !important;
+  box-sizing: border-box !important;
+  margin-left: -6px !important;
+  background: #e2e8f0 !important;
+}
+#userListHeader img.avatar-img:first-child,
+#userListHeader button img:first-child,
+#userListSummaryBackground img:first-child {
+  margin-left: 0 !important;
+}
+/* Never show our initials chips in the header presence list */
+#userListHeader .gx-avatar,
+#userListSummaryBackground .gx-avatar {
+  display: none !important;
+}
+
+/* Our Review (Record) chip next to Editing */
+#gx-review-record {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  margin-left: 6px;
+  border: 1px solid #e3e6ee;
+  border-radius: 999px;
+  background: #eef0f5;
+  color: #1e293b;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  box-sizing: border-box;
+  order: 4;
+}
+#gx-review-record:hover {
+  background: #e4e7ef;
+}
+#gx-review-record.gx-on {
+  background: #1c1f26;
+  border-color: #1c1f26;
+  color: #fff;
+}
+#gx-review-record .gx-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+#gx-review-record.gx-on .gx-dot {
+  background: #34d399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
+}
+
+/* Dropdown popup: highlight our injected Review row */
+.entrypoint-menu .gx-review-item,
+.jsdialog-container .gx-review-item,
+.ui-dialog .gx-review-item {
+  font-weight: 600 !important;
+}
+.entrypoint-menu .gx-review-item.gx-on,
+.jsdialog-container .gx-review-item.gx-on {
+  color: #1554CC !important;
+}
+
+/* —— Message/comment cards ONLY: simple initials avatars —— */
+.cool-annotation.gx-redline-card .cool-annotation-img img,
+.cool-annotation.gx-comment-card .cool-annotation-img img,
+.cool-annotation .gx-no-stock-avatar img,
+.cool-annotation.gx-redline-card .cool-annotation-img img.avatar-img,
+.cool-annotation.gx-comment-card .cool-annotation-img img.avatar-img,
+.cool-annotation .gx-no-stock-avatar img.avatar-img {
+  display: none !important;
+  visibility: hidden !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.cool-annotation .gx-avatar,
+.cool-annotation .gx-avatar-lg {
+  background-image: none !important;
+  box-shadow: none !important;
+  border: none !important;
+  outline: none !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
+.cool-annotation .gx-avatar-lg {
+  width: 32px !important;
+  height: 32px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* —— Accept / Reject: plain check + cross only —— */
+.cool-annotation .cool-redline-accept-button,
+.cool-annotation .cool-redline-reject-button {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  border-radius: 6px !important;
+  border: none !important;
+  opacity: 1 !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  background-size: auto !important;
+  background-repeat: no-repeat !important;
+  position: relative !important;
+  cursor: pointer !important;
+  font-size: 0 !important;
+  color: transparent !important;
+}
+.cool-annotation .cool-redline-accept-button::before,
+.cool-annotation .cool-redline-reject-button::before {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.cool-annotation .cool-redline-accept-button::before {
+  content: "✓";
+  color: #16a34a;
+}
+.cool-annotation .cool-redline-reject-button::before {
+  content: "✕";
+  color: #dc2626;
+}
+.cool-annotation .cool-redline-accept-button:hover {
+  background: rgba(22, 163, 74, 0.12) !important;
+}
+.cool-annotation .cool-redline-reject-button:hover {
+  background: rgba(220, 38, 38, 0.1) !important;
+}
+
+/* Comment ⋮ menu — draw a clear glyph (stock SVG was too faint / clipped) */
+.cool-annotation .cool-annotation-menu,
+.cool-annotation .cool-annotation-menu-redline {
+  background: transparent !important;
+  background-image: none !important;
+  opacity: 1 !important;
+  position: relative !important;
+  cursor: pointer !important;
+  font-size: 0 !important;
+  color: transparent !important;
+}
+.cool-annotation .cool-annotation-menu::before,
+.cool-annotation .cool-annotation-menu-redline::before {
+  content: "⋮";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  color: #64748b;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.cool-annotation .cool-annotation-menu:hover::before,
+.cool-annotation .cool-annotation-menu-redline:hover::before {
+  color: #0f172a;
+}
+.cool-annotation .cool-annotation-menu-edit {
+  background: transparent !important;
+  background-image: none !important;
+  opacity: 1 !important;
+  position: relative !important;
+  font-size: 0 !important;
+  color: transparent !important;
+}
+.cool-annotation .cool-annotation-menu-edit::before {
+  content: "✎";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+  color: #64748b;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   v35 UI keep — sidebar toggle + light bottom toolbar
+   (does not alter track-change / mode-dropdown rules above)
+   ══════════════════════════════════════════════════════════════════ */
+
+html,
+body {
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: #f0f2f5 !important;
+}
+
+#document-container,
+#document-container .leaflet-container {
+  background: #f0f2f5 !important;
+}
+
+/* Bottom status bar — compact native white bar like the reference crop */
+#toolbar-down,
+#toolbar-down .ui-toolbar,
+#toolbar-down .toolbox {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 24px !important;
+  height: 24px !important;
+  max-height: 24px !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  border-top: 1px solid #dfe1e5 !important;
+  border-bottom: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #3c4043 !important;
+  font-size: 11.5px !important;
+}
+
+#toolbar-down,
+#toolbar-down * {
+  color: #3c4043 !important;
+}
+
+#toolbar-down img {
+  filter: none !important;
+  opacity: 0.7 !important;
+}
+
+#toolbar-down .unotoolbutton,
+#toolbar-down .unobutton,
+#toolbar-down .menubutton,
+#toolbar-down .ui-content.unotoolbutton {
+  border-radius: 4px !important;
+  min-height: 20px !important;
+}
+
+#toolbar-down .unotoolbutton:hover,
+#toolbar-down .unobutton:hover {
+  background: rgba(60, 64, 67, 0.08) !important;
+}
+
+/* Sidebar toggle chip (next to Review) */
+#gx-sidebar-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px;
+  height: 28px !important;
+  min-width: 32px !important;
+  margin: 0 0 0 6px !important;
+  padding: 0 8px !important;
+  border: 1px solid #dadce0 !important;
+  border-radius: 999px !important;
+  background: #fff !important;
+  color: #5f6368 !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+  flex: 0 0 auto !important;
+  order: 40;
+}
+
+#gx-sidebar-toggle:hover {
+  background: #f8f9fa !important;
+  border-color: #c4c7c5 !important;
+  color: #202124 !important;
+}
+
+#gx-sidebar-toggle.gx-on {
+  background: #e8f0fe !important;
+  border-color: #aecbfa !important;
+  color: #1a73e8 !important;
+}
+
+/* Keep property sidebar readable when open */
+#sidebar-dock-wrapper {
+  background: #fff !important;
+  border-left: 1px solid #dadce0 !important;
+}
+
+.gx-fab {
+  bottom: 34px !important;
+}
+
+/* Menus/dropdowns must remain above our sidebar/status/fab chrome. */
+.modalpopup,
+.jsdialog-window,
+.jsdialog-container.modalpopup,
+.entrypoint-menu,
+.ui-menu,
+[role="menu"] {
+  z-index: 2147483000 !important;
+  pointer-events: auto !important;
+  visibility: visible;
+}
+
+/* Inline Ask AI on track-change cards (host handles UI_InsertAIContent / GramX_AskAI) */
+.cool-annotation.gx-redline-card .gx-ask-ai {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 28px !important;
+  height: 22px !important;
+  margin: 2px 0 0 !important;
+  padding: 0 7px !important;
+  border: 1px solid #aecbfa !important;
+  border-radius: 999px !important;
+  background: #e8f0fe !important;
+  color: #174ea6 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em;
+  cursor: pointer !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 6 !important;
+}
+.cool-annotation.gx-redline-card .gx-ask-ai:hover {
+  background: #d2e3fc !important;
+  border-color: #8ab4f8 !important;
+}
+
+/* Selection context toolbar AI chip */
+#context-toolbar #gx-ai-ctx-dom,
+#context-toolbar .gx-ai-ctx-dom {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 36px !important;
+  margin: 0 4px !important;
+  padding: 0 12px !important;
+  border: 1px solid #aecbfa !important;
+  border-radius: 999px !important;
+  background: #e8f0fe !important;
+  color: #174ea6 !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+}
+#context-toolbar #gx-ai-ctx-dom:hover {
+  background: #d2e3fc !important;
+}
+
+/* In-editor selection AI dialog */
+.gx-sel-ai {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483600 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px !important;
+  background: rgba(32, 33, 36, 0.28) !important;
+}
+.gx-sel-ai.gx-hidden {
+  display: none !important;
+}
+.gx-sel-ai-card {
+  width: min(520px, 100%) !important;
+  background: #fff !important;
+  border: 1px solid #dadce0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 16px 48px rgba(15, 23, 42, 0.18) !important;
+  padding: 0 0 14px !important;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif !important;
+  color: #202124 !important;
+}
+.gx-sel-ai-card header {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 14px 16px !important;
+  border-bottom: 1px solid #e8eaed !important;
+}
+.gx-sel-ai-card h2 {
+  margin: 0 !important;
+  font-size: 15px !important;
+  font-weight: 650 !important;
+}
+.gx-sel-ai-meta {
+  color: #5f6368 !important;
+  font-size: 12px !important;
+  margin-top: 2px !important;
+}
+.gx-sel-ai-x {
+  border: 1px solid #dadce0 !important;
+  background: #fff !important;
+  border-radius: 999px !important;
+  padding: 4px 10px !important;
+  cursor: pointer !important;
+}
+.gx-sel-ai-card label {
+  display: block !important;
+  margin: 10px 16px 4px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #5f6368 !important;
+}
+.gx-sel-ai-card textarea {
+  display: block !important;
+  width: calc(100% - 32px) !important;
+  margin: 0 16px !important;
+  border: 1px solid #dadce0 !important;
+  border-radius: 10px !important;
+  padding: 10px 12px !important;
+  font: inherit !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+  min-height: 64px !important;
+  resize: vertical !important;
+  box-sizing: border-box !important;
+}
+#gx-sel-ai-output {
+  background: #f8fbff !important;
+  min-height: 88px !important;
+}
+.gx-sel-ai-modes {
+  display: flex !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+  margin: 8px 16px 0 !important;
+}
+.gx-sel-ai-modes button {
+  border: 1px solid #dadce0 !important;
+  background: #fff !important;
+  border-radius: 999px !important;
+  padding: 6px 12px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+.gx-sel-ai-modes button.active {
+  background: #e8f0fe !important;
+  border-color: #aecbfa !important;
+  color: #174ea6 !important;
+}
+.gx-sel-ai-err {
+  margin: 8px 16px 0 !important;
+  color: #c5221f !important;
+  font-size: 12.5px !important;
+  min-height: 1em !important;
+}
+.gx-sel-ai-actions {
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  margin: 12px 16px 0 !important;
+}
+.gx-sel-ai-actions button {
+  border: 1px solid #dadce0 !important;
+  border-radius: 999px !important;
+  padding: 8px 14px !important;
+  font-size: 12.5px !important;
+  font-weight: 650 !important;
+  cursor: pointer !important;
+  background: #fff !important;
+}
+#gx-sel-ai-gen {
+  background: #1a73e8 !important;
+  border-color: #1a73e8 !important;
+  color: #fff !important;
+}
+#gx-sel-ai-apply {
+  background: #188038 !important;
+  border-color: #188038 !important;
+  color: #fff !important;
+}
+#gx-sel-ai-apply:disabled,
+#gx-sel-ai-gen:disabled {
+  opacity: 0.55 !important;
+  cursor: default !important;
+}
+.gx-sel-ai-hint {
+  font-weight: 500 !important;
+  color: #80868b !important;
+  font-size: 11px !important;
+}
+#gx-sel-ai-output {
+  cursor: pointer !important;
+}
+#gx-sel-ai-apply.gx-pulse {
+  box-shadow: 0 0 0 3px rgba(24, 128, 56, 0.35) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   v45 — cross-browser UI parity with Cursor/superb reference
+   (cache-busted branding + flat chrome)
+   ══════════════════════════════════════════════════════════════════ */
+
+/* Top classic toolbar — light strip like Cursor reference */
+#toolbar-up,
+#toolbar-up .ui-toolbar,
+#toolbar-up .toolbox,
+#toolbar-wrapper {
+  background: #f8f9fa !important;
+  background-image: none !important;
+  border: none !important;
+  border-bottom: 1px solid #e8eaed !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  min-height: 40px !important;
+}
+
+#toolbar-up .unotoolbutton,
+#toolbar-up .unobutton,
+#toolbar-up .menubutton,
+#toolbar-up .ui-content.unotoolbutton {
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+
+#toolbar-up .unotoolbutton:hover,
+#toolbar-up .unobutton:hover,
+#toolbar-up .menubutton:hover {
+  background: rgba(60, 64, 67, 0.08) !important;
+}
+
+/* Main menubar */
+#main-menu,
+.main-nav,
+#main-menu-bar {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e8eaed !important;
+  box-shadow: none !important;
+}
+
+/* Document canvas backdrop */
+#document-container,
+#document-container .leaflet-container,
+#map,
+.leaflet-container {
+  background: #f0f2f5 !important;
+}
+
+/* Bottom status bar — flat Cursor-like look in every browser */
+#toolbar-down,
+#toolbar-down .ui-toolbar,
+#toolbar-down .toolbox,
+#toolbar-down .root-container,
+#toolbar-down .vertical,
+#toolbar-down .horizontal {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 24px !important;
+  height: 24px !important;
+  max-height: 28px !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  border: none !important;
+  border-top: 1px solid #dfe1e5 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #3c4043 !important;
+  font-size: 11.5px !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+}
+
+#toolbar-down,
+#toolbar-down * {
+  color: #3c4043 !important;
+  text-shadow: none !important;
+}
+
+#toolbar-down img {
+  filter: none !important;
+  opacity: 0.7 !important;
+}
+
+#toolbar-down .unotoolbutton,
+#toolbar-down .unobutton,
+#toolbar-down .menubutton,
+#toolbar-down .ui-content.unotoolbutton,
+#toolbar-down .ui-combobox,
+#toolbar-down .ui-listbox,
+#toolbar-down button,
+#toolbar-down .jsdialog {
+  border-radius: 4px !important;
+  min-height: 20px !important;
+  height: auto !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+#toolbar-down .unotoolbutton:hover,
+#toolbar-down .unobutton:hover,
+#toolbar-down .menubutton:hover {
+  background: rgba(60, 64, 67, 0.08) !important;
+}
+
+#toolbar-wrapper,
+#toolbar-down-wrapper,
+.toolbar-down-wrapper {
+  background: #ffffff !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   v46 — soft comment avatars + visible ⋮ menu
+   ══════════════════════════════════════════════════════════════════ */
+.cool-annotation.gx-comment-card .cool-annotation-menubar,
+.cool-annotation.gx-redline-card .cool-annotation-menubar {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: auto !important;
+  min-width: 28px !important;
+}
+.cool-annotation .cool-annotation-menu,
+.cool-annotation .cool-annotation-menu-redline {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 28px !important;
+  height: 28px !important;
+  background: transparent !important;
+  background-image: none !important;
+}
+.cool-annotation .cool-annotation-menu::before,
+.cool-annotation .cool-annotation-menu-redline::before {
+  content: "⋮" !important;
+  color: #64748b !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+}
+.cool-annotation .gx-avatar-lg,
+.cool-annotation .gx-avatar {
+  color: inherit !important;
+}
+.cool-annotation.gx-comment-card .cool-annotation-img img,
+.cool-annotation.gx-redline-card .cool-annotation-img img {
+  display: none !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   v47 — larger toolbar icons, blue active (#2663eb), aligned footer
+   ══════════════════════════════════════════════════════════════════ */
+
+:root {
+  --gx-active: #2663eb;
+}
+
+/* —— Top formatting toolbar: larger hit targets + icons —— */
+#toolbar-wrapper,
+#toolbar-row {
+  padding: 8px 12px 10px !important;
+}
+
+#toolbar-up,
+#toolbar-up .root-container.jsdialog {
+  min-height: 44px !important;
+  padding: 4px 10px !important;
+  align-items: center !important;
+}
+
+#toolbar-up .ui-toolbar,
+#toolbar-up .toolbox,
+#toolbar-up .ui-container.horizontal,
+#toolbar-up .root-container > .ui-grid,
+#toolbar-up .root-container > .ui-container,
+#toolbar-up .horizontal {
+  display: flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  min-height: 36px !important;
+}
+
+#toolbar-up .unotoolbutton:not(.hidden),
+#toolbar-up .ui-content.unotoolbutton:not(.hidden),
+#toolbar-up .unobutton:not(.hidden),
+#toolbar-up .ui-menubutton:not(.hidden),
+#toolbar-up .menubutton:not(.hidden),
+#toolbar-up .ui-colorlistbox:not(.hidden),
+#toolbar-up button.unotoolbutton:not(.hidden) {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  border-radius: 8px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+}
+
+#toolbar-up .unotoolbutton img,
+#toolbar-up .ui-content.unotoolbutton img,
+#toolbar-up .unobutton img,
+#toolbar-up .menubutton img,
+#toolbar-up img.ui-content {
+  width: 18px !important;
+  height: 18px !important;
+  max-width: 18px !important;
+  max-height: 18px !important;
+  object-fit: contain !important;
+  opacity: 0.88 !important;
+}
+
+#toolbar-up .unotoolbutton:hover img,
+#toolbar-up .menubutton:hover img {
+  opacity: 1 !important;
+}
+
+/* Active / selected → #2663eb (not black) */
+#toolbar-up .unotoolbutton.selected,
+#toolbar-up .unotoolbutton.active,
+#toolbar-up .ui-content.unotoolbutton.selected,
+#toolbar-up .unobutton.selected,
+#toolbar-up button.selected,
+#toolbar-up button.active,
+.notebookbar .uno.selected,
+.notebookbar .unobutton.selected,
+button.unobutton.selected {
+  background: #2663eb !important;
+  background-color: #2663eb !important;
+  color: #ffffff !important;
+  border-color: #2663eb !important;
+  box-shadow: none !important;
+}
+
+#toolbar-up .unotoolbutton.selected > .unobutton,
+#toolbar-up .unotoolbutton.selected > button,
+#toolbar-up .unotoolbutton.active > .unobutton {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#toolbar-up .unotoolbutton.selected img,
+#toolbar-up .unotoolbutton.active img,
+#toolbar-up .ui-content.unotoolbutton.selected img,
+#toolbar-up .unobutton.selected img {
+  opacity: 1 !important;
+  filter: brightness(0) invert(1) !important;
+}
+
+#toolbar-up .unotoolbutton.has-dropdown:not(.hidden),
+#toolbar-up .unotoolbutton.unoFontColor:not(.hidden),
+#toolbar-up .unotoolbutton.unoCharBackColor:not(.hidden),
+#toolbar-up .unotoolbutton.unoBackColor:not(.hidden),
+#toolbar-up .unotoolbutton.linespacing:not(.hidden) {
+  width: auto !important;
+  min-width: 34px !important;
+  height: 34px !important;
+}
+
+#toolbar-up .ui-combobox,
+#toolbar-up #styles,
+#toolbar-up #fontnamecombobox,
+#toolbar-up #fontsizecombobox {
+  min-height: 34px !important;
+  height: 34px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  border-radius: 8px !important;
+}
+
+#toolbar-up .ui-combobox input,
+#toolbar-up .ui-combobox .ui-combobox-content,
+#toolbar-up .ui-combobox .ui-combobox-text {
+  font-size: 13px !important;
+  line-height: 1.2 !important;
+}
+
+/* —— Bottom status bar: aligned row, readable icons —— */
+#toolbar-down-wrapper,
+.toolbar-down-wrapper {
+  min-height: 32px !important;
+}
+
+#toolbar-down,
+#toolbar-down .ui-toolbar,
+#toolbar-down .toolbox,
+#toolbar-down .root-container,
+#toolbar-down .vertical,
+#toolbar-down .horizontal {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  min-height: 32px !important;
+  height: 32px !important;
+  max-height: 36px !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  box-sizing: border-box !important;
+  background: #ffffff !important;
+  border-top: 1px solid #dfe1e5 !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+}
+
+#toolbar-down > *,
+#toolbar-down .ui-toolbar > *,
+#toolbar-down .toolbox > *,
+#toolbar-down .horizontal > *,
+#toolbar-down .root-container > * {
+  display: inline-flex !important;
+  align-items: center !important;
+  align-self: center !important;
+  margin: 0 !important;
+  vertical-align: middle !important;
+  height: 28px !important;
+  max-height: 28px !important;
+  box-sizing: border-box !important;
+}
+
+#toolbar-down .unotoolbutton,
+#toolbar-down .unobutton,
+#toolbar-down .menubutton,
+#toolbar-down .ui-content.unotoolbutton,
+#toolbar-down button {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  padding: 0 !important;
+  margin: 0 1px !important;
+  border-radius: 6px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+#toolbar-down img,
+#toolbar-down .unotoolbutton img,
+#toolbar-down .unobutton img,
+#toolbar-down .menubutton img {
+  width: 16px !important;
+  height: 16px !important;
+  max-width: 16px !important;
+  max-height: 16px !important;
+  object-fit: contain !important;
+  opacity: 0.75 !important;
+  filter: none !important;
+  display: block !important;
+}
+
+#toolbar-down .unotoolbutton:hover,
+#toolbar-down .unobutton:hover,
+#toolbar-down .menubutton:hover {
+  background: rgba(38, 99, 235, 0.1) !important;
+}
+
+#toolbar-down .unotoolbutton.selected,
+#toolbar-down .unobutton.selected,
+#toolbar-down .unotoolbutton.active {
+  background: #2663eb !important;
+  color: #fff !important;
+}
+
+#toolbar-down .unotoolbutton.selected img,
+#toolbar-down .unobutton.selected img {
+  filter: brightness(0) invert(1) !important;
+  opacity: 1 !important;
+}
+
+#toolbar-down .ui-combobox,
+#toolbar-down .ui-listbox,
+#toolbar-down .jsdialog.ui-combobox {
+  height: 26px !important;
+  min-height: 26px !important;
+  max-height: 26px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 0 6px !important;
+  border-radius: 6px !important;
+  border: 1px solid #e5e7eb !important;
+  background: #f8f9fa !important;
+  box-sizing: border-box !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+}
+
+#toolbar-down .ui-label,
+#toolbar-down label,
+#toolbar-down .ui-text {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 28px !important;
+  line-height: 1 !important;
+  font-size: 12px !important;
+  white-space: nowrap !important;
+  padding: 0 4px !important;
+  color: #3c4043 !important;
+}
+
+#toolbar-down #StatePageNumber,
+#toolbar-down #StateWordCount,
+#toolbar-down [id*="PageNumber"],
+#toolbar-down [id*="WordCount"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 26px !important;
+  padding: 0 8px !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 6px !important;
+  background: #f8f9fa !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+}
+
+#gx-review-record.gx-on {
+  background: #2663eb !important;
+  border-color: #2663eb !important;
+  color: #fff !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   v48 — right-side Changes button + modern side panel + Manage modal
+   ══════════════════════════════════════════════════════════════════ */
+
+/* Edge button on the right */
+#gramx-changes-fab.gx-fab,
+.gx-fab {
+  position: fixed !important;
+  top: 50% !important;
+  right: 0 !important;
+  bottom: auto !important;
+  left: auto !important;
+  transform: translateY(-50%) !important;
+  z-index: 2147483645 !important;
+  display: none !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  width: 44px !important;
+  min-height: 120px !important;
+  padding: 14px 8px !important;
+  margin: 0 !important;
+  border: 1px solid #dbe3f0 !important;
+  border-right: none !important;
+  border-radius: 14px 0 0 14px !important;
+  background: #ffffff !important;
+  color: #2663eb !important;
+  box-shadow: -4px 0 20px rgba(15, 23, 42, 0.1) !important;
+  cursor: pointer !important;
+  font-family: "DM Sans", "Inter", "Segoe UI", system-ui, sans-serif !important;
+  pointer-events: auto !important;
+  visibility: visible !important;
+  transition: background 0.15s ease, box-shadow 0.15s ease, width 0.15s ease !important;
+}
+#gramx-changes-fab.gx-fab.show,
+.gx-fab.show {
+  display: flex !important;
+}
+#gramx-changes-fab.gx-fab:hover {
+  background: #eef4ff !important;
+  box-shadow: -6px 0 24px rgba(38, 99, 235, 0.18) !important;
+  width: 48px !important;
+}
+.gx-fab-ico {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 8px !important;
+  background: rgba(38, 99, 235, 0.12) !important;
+  color: #2663eb !important;
+}
+.gx-fab-label {
+  writing-mode: vertical-rl !important;
+  transform: rotate(180deg) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  color: #1e293b !important;
+}
+.gx-fab-badge {
+  min-width: 20px !important;
+  height: 20px !important;
+  padding: 0 6px !important;
+  border-radius: 999px !important;
+  background: #e2e8f0 !important;
+  color: #475569 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 20px !important;
+  text-align: center !important;
+}
+.gx-fab-badge.gx-has {
+  background: #2663eb !important;
+  color: #fff !important;
+}
+
+/* Side panel */
+#gramx-changes-root {
+  position: fixed !important;
+  top: 56px !important;
+  right: 12px !important;
+  bottom: 40px !important;
+  z-index: 2147483646 !important;
+  width: min(380px, calc(100vw - 24px)) !important;
+  max-height: none !important;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background: #ffffff !important;
+  border: 1px solid #e5eaf2 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.14) !important;
+  overflow: hidden !important;
+  font-family: "DM Sans", "Inter", "Segoe UI", system-ui, sans-serif !important;
+  color: #0f172a !important;
+  pointer-events: auto !important;
+  visibility: visible !important;
+}
+#gramx-changes-root.gx-hidden {
+  display: none !important;
+}
+
+#gramx-changes-root .gx-header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+  padding: 14px 14px 12px !important;
+  background: linear-gradient(135deg, #1d4ed8 0%, #2663eb 55%, #3b82f6 100%) !important;
+  color: #fff !important;
+  border-bottom: none !important;
+}
+#gramx-changes-root .gx-logo {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 9px !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  flex: 0 0 auto !important;
+}
+#gramx-changes-root .gx-titles {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+#gramx-changes-root .gx-titles h2 {
+  margin: 0 !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #fff !important;
+}
+#gramx-changes-root .gx-subtitle {
+  display: block !important;
+  margin-top: 2px !important;
+  font-size: 11.5px !important;
+  color: rgba(255, 255, 255, 0.82) !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+#gramx-changes-root .gx-count {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #fff !important;
+  border-radius: 999px !important;
+  padding: 3px 9px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+#gramx-changes-root .gx-iconbtn,
+#gramx-changes-root .gx-manage-btn {
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #fff !important;
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  cursor: pointer !important;
+}
+#gramx-changes-root .gx-manage-btn {
+  background: #fff !important;
+  color: #1d4ed8 !important;
+  font-weight: 700 !important;
+}
+#gramx-changes-root .gx-iconbtn:hover,
+#gramx-changes-root .gx-manage-btn:hover {
+  background: rgba(255, 255, 255, 0.28) !important;
+}
+#gramx-changes-root .gx-manage-btn:hover {
+  background: #f8fafc !important;
+}
+
+#gramx-changes-root .gx-summary {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  padding: 10px 12px 0 !important;
+}
+#gramx-changes-root .gx-sum {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  padding: 3px 8px !important;
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+}
+#gramx-changes-root .gx-sum.ins { background: #dcfce7 !important; color: #166534 !important; }
+#gramx-changes-root .gx-sum.del { background: #fee2e2 !important; color: #991b1b !important; }
+#gramx-changes-root .gx-sum.fmt { background: #e0e7ff !important; color: #3730a3 !important; }
+
+#gramx-changes-root .gx-tools {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding: 10px 12px 0 !important;
+}
+#gramx-changes-root .gx-chips {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+#gramx-changes-root .gx-chip {
+  border: 1px solid #e2e8f0 !important;
+  background: #fff !important;
+  color: #475569 !important;
+  border-radius: 999px !important;
+  padding: 4px 10px !important;
+  font-size: 11.5px !important;
+  font-weight: 650 !important;
+  cursor: pointer !important;
+}
+#gramx-changes-root .gx-chip:hover {
+  border-color: #bfdbfe !important;
+  background: #f8fbff !important;
+}
+#gramx-changes-root .gx-chip.active {
+  background: #2663eb !important;
+  border-color: #2663eb !important;
+  color: #fff !important;
+}
+#gramx-changes-root .gx-search {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  padding: 8px 10px !important;
+  font-size: 12.5px !important;
+  background: #f8fafc !important;
+  color: #0f172a !important;
+}
+#gramx-changes-root .gx-search:focus {
+  outline: none !important;
+  border-color: #2663eb !important;
+  box-shadow: 0 0 0 3px rgba(38, 99, 235, 0.15) !important;
+  background: #fff !important;
+}
+
+#gramx-changes-root .gx-toolbar-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 8px 12px 0 !important;
+}
+#gramx-changes-root .gx-get-changes,
+#gramx-changes-root .gx-text-btn {
+  border: 1px solid #e2e8f0 !important;
+  background: #fff !important;
+  color: #334155 !important;
+  border-radius: 8px !important;
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  cursor: pointer !important;
+  margin: 0 !important;
+}
+#gramx-changes-root .gx-get-changes:hover,
+#gramx-changes-root .gx-text-btn:hover {
+  border-color: #bfdbfe !important;
+  background: #f8fbff !important;
+  color: #1d4ed8 !important;
+}
+
+#gramx-changes-root .gx-statusline {
+  padding: 6px 12px 0 !important;
+  font-size: 11px !important;
+  color: #64748b !important;
+}
+
+#gramx-changes-root .gx-body {
+  flex: 1 1 auto !important;
+  overflow: auto !important;
+  padding: 10px 12px !important;
+  background: #f8fafc !important;
+  min-height: 120px !important;
+}
+
+#gramx-changes-root .gx-card {
+  background: #fff !important;
+  border: 1px solid #e8edf5 !important;
+  border-left: 3px solid #94a3b8 !important;
+  border-radius: 12px !important;
+  padding: 10px 12px !important;
+  margin-bottom: 8px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  cursor: pointer !important;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease !important;
+}
+#gramx-changes-root .gx-card:hover {
+  border-color: #bfdbfe !important;
+  box-shadow: 0 6px 16px rgba(38, 99, 235, 0.1) !important;
+  transform: translateY(-1px) !important;
+}
+#gramx-changes-root .gx-card.active {
+  border-color: #2663eb !important;
+  box-shadow: 0 0 0 3px rgba(38, 99, 235, 0.14) !important;
+}
+#gramx-changes-root .gx-card.gx-k-insert { border-left-color: #16a34a !important; }
+#gramx-changes-root .gx-card.gx-k-delete { border-left-color: #dc2626 !important; }
+#gramx-changes-root .gx-card.gx-k-format,
+#gramx-changes-root .gx-card.gx-k-other { border-left-color: #2663eb !important; }
+
+#gramx-changes-root .gx-card-top {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-bottom: 6px !important;
+}
+#gramx-changes-root .gx-card-btns {
+  margin-left: auto !important;
+  display: inline-flex !important;
+  gap: 4px !important;
+  opacity: 1 !important;
+}
+#gramx-changes-root .gx-mini {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 7px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #fff !important;
+  cursor: pointer !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#gramx-changes-root .gx-mini.ok { color: #16a34a !important; }
+#gramx-changes-root .gx-mini.no { color: #dc2626 !important; }
+#gramx-changes-root .gx-mini.ok:hover {
+  background: #dcfce7 !important;
+  border-color: #86efac !important;
+}
+#gramx-changes-root .gx-mini.no:hover {
+  background: #fee2e2 !important;
+  border-color: #fca5a5 !important;
+}
+
+#gramx-changes-root .gx-desc {
+  margin: 0 0 6px !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+  color: #1e293b !important;
+}
+#gramx-changes-root .gx-quote.insert { color: #166534 !important; }
+#gramx-changes-root .gx-quote.delete {
+  color: #991b1b !important;
+  text-decoration: line-through !important;
+}
+#gramx-changes-root .gx-meta {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 11.5px !important;
+  color: #64748b !important;
+}
+
+#gramx-changes-root .gx-actions {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr auto auto !important;
+  gap: 8px !important;
+  padding: 10px 12px !important;
+  border-top: 1px solid #e8edf5 !important;
+  background: #fff !important;
+}
+#gramx-changes-root .gx-actions button {
+  border-radius: 9px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #fff !important;
+  padding: 9px 10px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  color: #334155 !important;
+}
+#gramx-changes-root .gx-actions button.primary,
+#gramx-changes-root #gx-accept-all {
+  background: #2663eb !important;
+  border-color: #2663eb !important;
+  color: #fff !important;
+}
+#gramx-changes-root .gx-actions button.danger,
+#gramx-changes-root #gx-reject-all {
+  background: #fff !important;
+  border-color: #fecaca !important;
+  color: #dc2626 !important;
+}
+#gramx-changes-root .gx-actions button:hover {
+  filter: brightness(0.98) !important;
+}
+
+/* Manage modal */
+.gx-modal-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px !important;
+  background: rgba(15, 23, 42, 0.45) !important;
+  backdrop-filter: blur(4px) !important;
+}
+.gx-modal-overlay.gx-hidden {
+  display: none !important;
+}
+.gx-modal {
+  width: min(920px, 100%) !important;
+  max-height: min(820px, calc(100vh - 48px)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background: #fff !important;
+  border-radius: 18px !important;
+  border: 1px solid #e5eaf2 !important;
+  box-shadow: 0 28px 64px rgba(15, 23, 42, 0.28) !important;
+  overflow: hidden !important;
+  font-family: "DM Sans", "Inter", "Segoe UI", system-ui, sans-serif !important;
+}
+.gx-modal-header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex-wrap: wrap !important;
+  padding: 16px 18px !important;
+  background: #f8fafc !important;
+  border-bottom: 1px solid #e8edf5 !important;
+}
+.gx-modal-titles {
+  flex: 1 1 auto !important;
+  min-width: 180px !important;
+}
+.gx-modal-header h2 {
+  margin: 0 !important;
+  font-size: 17px !important;
+  font-weight: 750 !important;
+  color: #0f172a !important;
+}
+.gx-modal-sub {
+  margin: 2px 0 0 !important;
+  font-size: 12px !important;
+  color: #64748b !important;
+}
+.gx-modal-header .gx-count {
+  background: #2663eb !important;
+  color: #fff !important;
+  border-radius: 999px !important;
+  padding: 3px 10px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+.gx-modal-header .gx-iconbtn {
+  border: 1px solid #e2e8f0 !important;
+  background: #fff !important;
+  color: #334155 !important;
+  border-radius: 8px !important;
+  padding: 7px 11px !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  cursor: pointer !important;
+}
+.gx-modal-header .gx-iconbtn:hover {
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+  background: #f8fbff !important;
+}
+.gx-modal-body {
+  flex: 1 1 auto !important;
+  overflow: auto !important;
+  padding: 0 !important;
+  background: #fff !important;
+}
+.gx-table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  font-size: 13px !important;
+}
+.gx-table th {
+  position: sticky !important;
+  top: 0 !important;
+  background: #f8fafc !important;
+  text-align: left !important;
+  padding: 10px 12px !important;
+  font-size: 11px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+  color: #64748b !important;
+  border-bottom: 1px solid #e8edf5 !important;
+}
+.gx-table td {
+  padding: 10px 12px !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  vertical-align: middle !important;
+  color: #1e293b !important;
+}
+.gx-table .gx-row {
+  cursor: pointer !important;
+}
+.gx-table .gx-row:hover td {
+  background: #f8fbff !important;
+}
+.gx-table .gx-row.active td {
+  background: rgba(38, 99, 235, 0.08) !important;
+}
+.gx-modal-details {
+  padding: 12px 16px !important;
+  border-top: 1px solid #e8edf5 !important;
+  background: #f8fafc !important;
+  min-height: 72px !important;
+}
+.gx-modal-actions {
+  display: flex !important;
+  gap: 8px !important;
+  padding: 12px 16px !important;
+  border-top: 1px solid #e8edf5 !important;
+  background: #fff !important;
+}
+.gx-modal-actions button {
+  border-radius: 9px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #fff !important;
+  padding: 9px 14px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  color: #334155 !important;
+}
+.gx-modal-actions button.primary,
+#gx-modal-accept-all {
+  background: #2663eb !important;
+  border-color: #2663eb !important;
+  color: #fff !important;
+}
+.gx-modal-actions button.danger,
+#gx-modal-reject-all {
+  color: #dc2626 !important;
+  border-color: #fecaca !important;
+}
+
+.gx-modal .gx-mini,
+.gx-table .gx-mini {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 7px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #fff !important;
+  cursor: pointer !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  margin-left: 4px !important;
+}
+.gx-modal .gx-mini.ok,
+.gx-table .gx-mini.ok { color: #16a34a !important; }
+.gx-modal .gx-mini.no,
+.gx-table .gx-mini.no { color: #dc2626 !important; }
+
+/* ══════════════════════════════════════════════════════════════════
+   v56 — Tracked changes panel: cool palette + aligned chrome
+   ══════════════════════════════════════════════════════════════════ */
+
+#gramx-changes-root {
+  --gx-cool: #0ea5e9;
+  --gx-cool-deep: #0284c7;
+  --gx-cool-soft: #e0f2fe;
+  --gx-ink: #0f172a;
+  --gx-mute: #64748b;
+  --gx-line: #e2e8f0;
+  --gx-ins: #0d9488;
+  --gx-ins-soft: #ccfbf1;
+  --gx-del: #e11d48;
+  --gx-del-soft: #ffe4e6;
+  --gx-fmt: #6366f1;
+  --gx-fmt-soft: #e0e7ff;
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14) !important;
+}
+
+/* Cool header (sky → cyan) */
+#gramx-changes-root .gx-header {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 14px 14px !important;
+  background: linear-gradient(135deg, #0369a1 0%, #0284c7 45%, #0ea5e9 100%) !important;
+}
+
+#gramx-changes-root .gx-manage-btn {
+  background: #ffffff !important;
+  color: #0369a1 !important;
+  border-radius: 999px !important;
+  padding: 7px 12px !important;
+  height: 32px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+#gramx-changes-root .gx-iconbtn {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+}
+
+#gramx-changes-root .gx-count {
+  display: none !important; /* subtitle already shows the count */
+}
+
+/* Top summary badges — equal height, single aligned row */
+#gramx-changes-root .gx-summary {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  align-items: stretch !important;
+  padding: 12px 14px 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+#gramx-changes-root .gx-sum {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  border-radius: 999px !important;
+  border: 1px solid transparent !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+  text-align: center !important;
+}
+
+#gramx-changes-root .gx-sum.ins {
+  background: var(--gx-ins-soft) !important;
+  color: #0f766e !important;
+  border-color: #99f6e4 !important;
+}
+#gramx-changes-root .gx-sum.del {
+  background: var(--gx-del-soft) !important;
+  color: #be123c !important;
+  border-color: #fecdd3 !important;
+}
+#gramx-changes-root .gx-sum.fmt {
+  background: var(--gx-fmt-soft) !important;
+  color: #4338ca !important;
+  border-color: #c7d2fe !important;
+}
+#gramx-changes-root .gx-sum.aut {
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* Filters + search */
+#gramx-changes-root .gx-tools {
+  padding: 10px 14px 0 !important;
+  gap: 10px !important;
+}
+#gramx-changes-root .gx-chips {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  align-items: center !important;
+}
+#gramx-changes-root .gx-chip {
+  height: 28px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #fff !important;
+  color: #475569 !important;
+  font-size: 11.5px !important;
+  box-sizing: border-box !important;
+}
+#gramx-changes-root .gx-chip.active {
+  background: #0284c7 !important;
+  border-color: #0284c7 !important;
+  color: #fff !important;
+}
+#gramx-changes-root .gx-search {
+  height: 34px !important;
+  border-radius: 10px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #fff !important;
+  padding: 0 12px !important;
+}
+#gramx-changes-root .gx-search:focus {
+  border-color: #0ea5e9 !important;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18) !important;
+}
+
+#gramx-changes-root .gx-toolbar-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 8px 14px 0 !important;
+}
+#gramx-changes-root .gx-get-changes,
+#gramx-changes-root .gx-text-btn {
+  height: 30px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  border-radius: 8px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #fff !important;
+  color: #334155 !important;
+  padding: 0 10px !important;
+}
+
+/* Cards with cool accents */
+#gramx-changes-root .gx-body {
+  background: #f1f5f9 !important;
+  padding: 12px 14px !important;
+}
+#gramx-changes-root .gx-card {
+  border-radius: 14px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #fff !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+#gramx-changes-root .gx-card.gx-k-insert { border-left: 3px solid #14b8a6 !important; }
+#gramx-changes-root .gx-card.gx-k-delete { border-left: 3px solid #fb7185 !important; }
+#gramx-changes-root .gx-card.gx-k-format,
+#gramx-changes-root .gx-card.gx-k-other { border-left: 3px solid #818cf8 !important; }
+
+#gramx-changes-root .gx-kind-ico.insert,
+#gramx-changes-root .gx-kind.insert {
+  background: var(--gx-ins-soft) !important;
+  color: #0f766e !important;
+}
+#gramx-changes-root .gx-kind-ico.delete,
+#gramx-changes-root .gx-kind.delete {
+  background: var(--gx-del-soft) !important;
+  color: #be123c !important;
+}
+#gramx-changes-root .gx-quote.insert,
+#gramx-changes-root .gx-card.gx-k-insert .gx-desc {
+  color: #0f766e !important;
+}
+#gramx-changes-root .gx-quote.delete,
+#gramx-changes-root .gx-card.gx-k-delete .gx-desc {
+  color: #be123c !important;
+}
+
+#gramx-changes-root .gx-day-label {
+  background: #e2e8f0 !important;
+  color: #475569 !important;
+  border-radius: 999px !important;
+  padding: 2px 10px !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+}
+
+/* Bottom actions — single aligned row, equal heights */
+#gramx-changes-root .gx-actions {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: stretch !important;
+  gap: 8px !important;
+  padding: 12px 14px !important;
+  margin: 0 !important;
+  border-top: 1px solid #e2e8f0 !important;
+  background: #ffffff !important;
+  box-sizing: border-box !important;
+}
+
+#gramx-changes-root .gx-actions button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  border-radius: 10px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+  flex: 0 0 auto !important;
+}
+
+#gramx-changes-root .gx-actions #gx-accept-all,
+#gramx-changes-root .gx-actions button.primary {
+  flex: 1 1 auto !important;
+  background: #0284c7 !important;
+  border: 1px solid #0284c7 !important;
+  color: #fff !important;
+}
+
+#gramx-changes-root .gx-actions #gx-reject-all,
+#gramx-changes-root .gx-actions button.danger {
+  flex: 1 1 auto !important;
+  background: #fff !important;
+  border: 1px solid #fecdd3 !important;
+  color: #e11d48 !important;
+}
+
+#gramx-changes-root .gx-actions #gx-prev,
+#gramx-changes-root .gx-actions #gx-next {
+  width: 36px !important;
+  min-width: 36px !important;
+  max-width: 36px !important;
+  padding: 0 !important;
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #334155 !important;
+}
+
+#gramx-changes-root .gx-actions #gx-accept-all:hover {
+  background: #0369a1 !important;
+  border-color: #0369a1 !important;
+}
+#gramx-changes-root .gx-actions #gx-reject-all:hover {
+  background: #fff1f2 !important;
+}
+#gramx-changes-root .gx-actions #gx-prev:hover,
+#gramx-changes-root .gx-actions #gx-next:hover {
+  background: #e0f2fe !important;
+  border-color: #7dd3fc !important;
+  color: #0369a1 !important;
+}
+
+/* Edge FAB matches cool palette */
+#gramx-changes-fab.gx-fab {
+  color: #0284c7 !important;
+  border-color: #bae6fd !important;
+}
+#gramx-changes-fab .gx-fab-ico {
+  background: #e0f2fe !important;
+  color: #0284c7 !important;
+}
+#gramx-changes-fab .gx-fab-badge.gx-has {
+  background: #0284c7 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   v57 — panel chrome: no card border, simpler filters
+   ══════════════════════════════════════════════════════════════════ */
+
+/* Remove left accent border on change cards */
+#gramx-changes-root .gx-card,
+#gramx-changes-root .gx-card.gx-k-insert,
+#gramx-changes-root .gx-card.gx-k-delete,
+#gramx-changes-root .gx-card.gx-k-format,
+#gramx-changes-root .gx-card.gx-k-other {
+  border-left: 1px solid #e2e8f0 !important;
+}
+
+/* Hide search, Authors chip, Aa text, Export */
+#gramx-changes-root .gx-search,
+#gramx-changes-root #gx-search,
+#gramx-changes-root #gx-group-toggle,
+#gramx-changes-root .gx-chip-group,
+#gramx-changes-root #gx-fetch-text,
+#gramx-changes-root #gx-export,
+#gramx-changes-root .gx-text-btn,
+#gramx-changes-root .gx-sum.aut {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+}
+
+/* Summary badges: 3 equal columns (inserted / deleted / formatted) */
+#gramx-changes-root .gx-summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+/* Filter chips wrap cleanly with longer labels */
+#gramx-changes-root .gx-chips {
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+#gramx-changes-root .gx-chip {
+  height: auto !important;
+  min-height: 28px !important;
+  padding: 5px 11px !important;
+  white-space: nowrap !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   v58 — margin comment / track-change cards match SuperDoc-style mockup
+   Soft lavender-grey bubble, dark initial avatar, red/green diffs.
+   ══════════════════════════════════════════════════════════════════ */
+
+.cool-annotation.gx-redline-card,
+.cool-annotation.gx-comment-card {
+  background: #f0f2f7 !important;
+  border: none !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  padding: 14px 16px !important;
+  width: 300px !important;
+  max-width: 320px !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+}
+
+.cool-annotation.gx-redline-card .cool-annotation-redline-content-wrapper,
+.cool-annotation.gx-redline-card .cool-annotation-content-wrapper,
+.cool-annotation.gx-comment-card .cool-annotation-content-wrapper {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.cool-annotation.gx-redline-card .cool-annotation-img,
+.cool-annotation.gx-comment-card .cool-annotation-img {
+  width: 34px !important;
+  padding: 0 10px 0 0 !important;
+  vertical-align: top !important;
+}
+
+/* Dark circular avatar with white lowercase letter */
+.cool-annotation .gx-avatar.gx-avatar-mock,
+.cool-annotation .gx-avatar-lg.gx-avatar-mock {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  border-radius: 50% !important;
+  background: #5c6370 !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  text-transform: lowercase !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+.cool-annotation.gx-redline-card .cool-annotation-content-author,
+.cool-annotation.gx-comment-card .cool-annotation-content-author {
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  color: #2f3542 !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+}
+
+.cool-annotation .gx-meta-date,
+.cool-annotation.gx-redline-card .cool-annotation-date,
+.cool-annotation.gx-comment-card .cool-annotation-date {
+  display: block !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  color: #8b93a3 !important;
+  margin-top: 2px !important;
+  line-height: 1.3 !important;
+}
+
+.cool-annotation.gx-redline-card .cool-annotation-content,
+.cool-annotation.gx-comment-card .cool-annotation-content,
+.cool-annotation .gx-rl-text {
+  margin-top: 10px !important;
+  padding: 0 !important;
+  font-size: 13.5px !important;
+  line-height: 1.5 !important;
+  color: #3a4150 !important;
+  font-weight: 400 !important;
+}
+
+.gx-rl-del {
+  color: #b03a44 !important;
+  font-weight: 500 !important;
+}
+
+.gx-rl-ins {
+  color: #2f7a4f !important;
+  font-weight: 500 !important;
+}
+
+/* Keep menubar controls quiet on the soft card */
+.cool-annotation.gx-redline-card .cool-annotation-menubar,
+.cool-annotation.gx-comment-card .cool-annotation-menubar {
+  opacity: 0.85 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   v59 — white card, text-only avatar, name ellipsis, no AI chip
+   ══════════════════════════════════════════════════════════════════ */
+
+.cool-annotation.gx-redline-card,
+.cool-annotation.gx-comment-card {
+  background: #ffffff !important;
+  border: 1px solid #e8ebf0 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+}
+
+/* Avatar = letter only, no circle / fill / ring */
+.cool-annotation .gx-avatar.gx-avatar-mock,
+.cool-annotation .gx-avatar-lg.gx-avatar-mock,
+.cool-annotation.gx-redline-card .gx-avatar,
+.cool-annotation.gx-comment-card .gx-avatar {
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  color: #2f3542 !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  text-transform: lowercase !important;
+  display: inline !important;
+  box-shadow: none !important;
+  border: none !important;
+  outline: none !important;
+  filter: none !important;
+}
+
+.cool-annotation.gx-redline-card .cool-annotation-img,
+.cool-annotation.gx-comment-card .cool-annotation-img {
+  width: 18px !important;
+  padding: 0 8px 0 0 !important;
+  vertical-align: top !important;
+}
+
+.cool-annotation.gx-redline-card .cool-annotation-img img,
+.cool-annotation.gx-comment-card .cool-annotation-img img,
+.cool-annotation.gx-redline-card .cool-annotation-img::before,
+.cool-annotation.gx-redline-card .cool-annotation-img::after,
+.cool-annotation.gx-comment-card .cool-annotation-img::before,
+.cool-annotation.gx-comment-card .cool-annotation-img::after {
+  display: none !important;
+  content: none !important;
+  background: none !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+/* Truncate long usernames with … */
+.cool-annotation.gx-redline-card .cool-annotation-author,
+.cool-annotation.gx-comment-card .cool-annotation-author {
+  max-width: 150px !important;
+  overflow: hidden !important;
+}
+
+.cool-annotation.gx-redline-card .cool-annotation-content-author,
+.cool-annotation.gx-comment-card .cool-annotation-content-author {
+  display: block !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* Remove Ask AI badge from margin cards */
+.cool-annotation .gx-ask-ai,
+.cool-annotation.gx-redline-card .gx-ask-ai,
+.cool-annotation.gx-comment-card .gx-ask-ai {
+  display: none !important;
+  visibility: hidden !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   v60 — visible text avatar, shorter card, delete red #cb0e47
+   ══════════════════════════════════════════════════════════════════ */
+
+.cool-annotation.gx-redline-card,
+.cool-annotation.gx-comment-card {
+  background: #ffffff !important;
+  padding: 10px 12px !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+
+.cool-annotation.gx-redline-card .cool-annotation-content,
+.cool-annotation.gx-comment-card .cool-annotation-content,
+.cool-annotation .gx-rl-text {
+  margin-top: 6px !important;
+  font-size: 12.5px !important;
+  line-height: 1.4 !important;
+  max-height: 3.8em !important;
+  overflow: hidden !important;
+}
+
+.cool-annotation.gx-redline-card .cool-annotation-content-author,
+.cool-annotation.gx-comment-card .cool-annotation-content-author {
+  font-size: 13px !important;
+  line-height: 1.2 !important;
+}
+
+.cool-annotation .gx-meta-date,
+.cool-annotation.gx-redline-card .cool-annotation-date,
+.cool-annotation.gx-comment-card .cool-annotation-date {
+  font-size: 11px !important;
+  margin-top: 1px !important;
+}
+
+/* Plain visible initial — no circle, no stock ghost icon */
+.cool-annotation.gx-redline-card .cool-annotation-img,
+.cool-annotation.gx-comment-card .cool-annotation-img {
+  width: 20px !important;
+  min-width: 20px !important;
+  padding: 1px 6px 0 0 !important;
+  vertical-align: top !important;
+  overflow: visible !important;
+  position: relative !important;
+  background: transparent !important;
+}
+
+.cool-annotation.gx-redline-card .cool-annotation-img > *:not(.gx-avatar),
+.cool-annotation.gx-comment-card .cool-annotation-img > *:not(.gx-avatar) {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+.cool-annotation.gx-redline-card .gx-avatar,
+.cool-annotation.gx-comment-card .gx-avatar,
+.cool-annotation .gx-avatar.gx-avatar-mock,
+.cool-annotation .gx-avatar-lg.gx-avatar-mock {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  min-height: 18px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  filter: none !important;
+  color: #1f2937 !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  text-transform: lowercase !important;
+  text-indent: 0 !important;
+  -webkit-text-fill-color: #1f2937 !important;
+  z-index: 2 !important;
+  position: relative !important;
+}
+
+.gx-rl-del {
+  color: #cb0e47 !important;
+  font-weight: 500 !important;
+}
+
+.cool-annotation .cool-redline-reject-button::before {
+  color: #cb0e47 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   v62 — track-change card body: enable scroll only
+   ══════════════════════════════════════════════════════════════════ */
+
+.cool-annotation.gx-redline-card .cool-annotation-content,
+.cool-annotation.gx-redline-card .gx-rl-text {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   v63 — one scrollbar + slightly taller body
+   ══════════════════════════════════════════════════════════════════ */
+
+.cool-annotation.gx-redline-card .cool-annotation-content {
+  max-height: 5.6em !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+/* Inner text must not scroll — that caused the double scrollbar */
+.cool-annotation.gx-redline-card .gx-rl-text {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   v61 — avatar circle + background only
+   ══════════════════════════════════════════════════════════════════ */
+
+.cool-annotation.gx-redline-card .cool-annotation-img,
+.cool-annotation.gx-comment-card .cool-annotation-img {
+  width: 28px !important;
+  min-width: 28px !important;
+  padding: 0 8px 0 0 !important;
+}
+
+.cool-annotation.gx-redline-card .gx-avatar,
+.cool-annotation.gx-comment-card .gx-avatar,
+.cool-annotation .gx-avatar.gx-avatar-mock,
+.cool-annotation .gx-avatar-lg.gx-avatar-mock {
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  min-height: 26px !important;
+  border-radius: 50% !important;
+  background: #5c6370 !important;
+  background-color: #5c6370 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   v64 — Tracked Changes panel: simple neutral UI
+   No blue header, no +/- icons, same-color Insert/Delete,
+   no red/green card text, plain initials avatar, hide Manage.
+   ══════════════════════════════════════════════════════════════════ */
+
+#gramx-changes-root .gx-manage-btn,
+#gramx-changes-root #gx-manage {
+  display: none !important;
+}
+
+#gramx-changes-root .gx-header {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  color: #111827 !important;
+}
+
+#gramx-changes-root .gx-logo {
+  background: #f3f4f6 !important;
+  color: #374151 !important;
+}
+
+#gramx-changes-root .gx-titles h2,
+#gramx-changes-root .gx-count {
+  color: #111827 !important;
+  background: transparent !important;
+}
+
+#gramx-changes-root .gx-subtitle {
+  color: #6b7280 !important;
+}
+
+#gramx-changes-root .gx-iconbtn {
+  background: #f3f4f6 !important;
+  color: #374151 !important;
+}
+
+#gramx-changes-root .gx-iconbtn:hover {
+  background: #e5e7eb !important;
+}
+
+#gramx-changes-root .gx-body {
+  background: #fafafa !important;
+}
+
+#gramx-changes-root .gx-sum,
+#gramx-changes-root .gx-sum.ins,
+#gramx-changes-root .gx-sum.del,
+#gramx-changes-root .gx-sum.fmt {
+  background: #f3f4f6 !important;
+  color: #4b5563 !important;
+}
+
+#gramx-changes-root .gx-chip {
+  background: #ffffff !important;
+  border-color: #e5e7eb !important;
+  color: #4b5563 !important;
+}
+
+#gramx-changes-root .gx-chip:hover {
+  background: #f9fafb !important;
+  border-color: #d1d5db !important;
+}
+
+#gramx-changes-root .gx-chip.active {
+  background: #111827 !important;
+  border-color: #111827 !important;
+  color: #ffffff !important;
+}
+
+#gramx-changes-root .gx-card,
+#gramx-changes-root .gx-card.gx-k-insert,
+#gramx-changes-root .gx-card.gx-k-delete,
+#gramx-changes-root .gx-card.gx-k-format,
+#gramx-changes-root .gx-card.gx-k-other {
+  background: #ffffff !important;
+  border: 1px solid #e5e7eb !important;
+  border-left: 1px solid #e5e7eb !important;
+  box-shadow: none !important;
+}
+
+#gramx-changes-root .gx-card:hover,
+#gramx-changes-root .gx-card.active {
+  border-color: #d1d5db !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* Hide +/- icons entirely */
+#gramx-changes-root .gx-kind-ico {
+  display: none !important;
+}
+
+/* Insert / Delete / Format — same simple label style */
+#gramx-changes-root .gx-kind,
+#gramx-changes-root .gx-kind.insert,
+#gramx-changes-root .gx-kind.delete,
+#gramx-changes-root .gx-kind.format,
+#gramx-changes-root .gx-kind.other {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  color: #374151 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: capitalize !important;
+}
+
+/* Card body: inserted green / deleted red (rest of card stays neutral) */
+#gramx-changes-root .gx-desc {
+  color: #1f2937 !important;
+  background: transparent !important;
+}
+#gramx-changes-root .gx-quote.insert,
+#gramx-changes-root .gx-card.gx-k-insert .gx-desc,
+#gramx-changes-root .gx-card.gx-k-insert .gx-quote {
+  color: #16a34a !important;
+  background: transparent !important;
+  text-decoration: none !important;
+}
+#gramx-changes-root .gx-quote.delete,
+#gramx-changes-root .gx-card.gx-k-delete .gx-desc,
+#gramx-changes-root .gx-card.gx-k-delete .gx-quote {
+  color: #cb0e47 !important;
+  background: transparent !important;
+  text-decoration: line-through !important;
+}
+
+#gramx-changes-root .gx-mini.ok,
+#gramx-changes-root .gx-mini.no {
+  color: #4b5563 !important;
+  border-color: #e5e7eb !important;
+  background: #ffffff !important;
+}
+
+#gramx-changes-root .gx-mini.ok:hover,
+#gramx-changes-root .gx-mini.no:hover {
+  background: #f3f4f6 !important;
+  border-color: #d1d5db !important;
+}
+
+/* Avatar initials only — no circle / bg */
+#gramx-changes-root .gx-avatar,
+#gramx-changes-root .gx-avatar.gx-avatar-plain,
+#gramx-changes-root .gx-avatar.gx-author-0,
+#gramx-changes-root .gx-avatar.gx-author-1,
+#gramx-changes-root .gx-avatar.gx-author-2,
+#gramx-changes-root .gx-avatar.gx-author-3,
+#gramx-changes-root .gx-avatar.gx-author-4,
+#gramx-changes-root .gx-avatar.gx-author-5,
+#gramx-changes-root .gx-avatar.gx-author-6,
+#gramx-changes-root .gx-avatar.gx-author-7 {
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 4px 0 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #374151 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  display: inline !important;
+  box-shadow: none !important;
+}
+
+#gramx-changes-root .gx-actions #gx-accept-all,
+#gramx-changes-root .gx-actions button.primary {
+  background: #111827 !important;
+  border-color: #111827 !important;
+  color: #ffffff !important;
+}
+
+#gramx-changes-root .gx-actions #gx-accept-all:hover,
+#gramx-changes-root .gx-actions button.primary:hover {
+  background: #1f2937 !important;
+  border-color: #1f2937 !important;
+}
+
+#gramx-changes-root .gx-actions #gx-reject-all,
+#gramx-changes-root .gx-actions button.danger {
+  background: #ffffff !important;
+  border-color: #d1d5db !important;
+  color: #374151 !important;
+}
+
+#gramx-changes-root .gx-actions #gx-reject-all:hover,
+#gramx-changes-root .gx-actions button.danger:hover {
+  background: #f9fafb !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   v66 — hide badges/filters/status; refresh icon in header
+   ══════════════════════════════════════════════════════════════════ */
+
+#gramx-changes-root .gx-summary,
+#gramx-changes-root .gx-tools,
+#gramx-changes-root .gx-chips,
+#gramx-changes-root .gx-toolbar-row,
+#gramx-changes-root .gx-get-changes:not(.gx-iconbtn),
+#gramx-changes-root .gx-statusline,
+#gramx-changes-root #gx-status {
+  display: none !important;
+}
+
+#gramx-changes-root .gx-header .gx-refresh-btn,
+#gramx-changes-root .gx-header #gx-get-changes {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  background: #f3f4f6 !important;
+  color: #374151 !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+  border: none !important;
+  cursor: pointer !important;
+}
+
+#gramx-changes-root .gx-header .gx-refresh-btn:hover,
+#gramx-changes-root .gx-header #gx-get-changes:hover {
+  background: #e5e7eb !important;
+}
+
+#gramx-changes-root .gx-count {
+  display: none !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   v67 — See more / expand long card text; collapse on outside click
+   ══════════════════════════════════════════════════════════════════ */
+
+/* Clamp only the text node — not the whole content cell (avoids false overflow) */
+.cool-annotation.gx-redline-card .cool-annotation-content {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.cool-annotation.gx-redline-card .gx-rl-text.gx-clamp,
+.cool-annotation.gx-redline-card .gx-clamp {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 3 !important;
+  line-clamp: 3 !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+.cool-annotation.gx-redline-card.gx-expanded .gx-rl-text.gx-clamp,
+.cool-annotation.gx-redline-card.gx-expanded .gx-clamp {
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  line-clamp: unset !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+#gramx-changes-root .gx-desc.gx-clamp {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 3 !important;
+  line-clamp: 3 !important;
+  overflow: hidden !important;
+  max-height: none !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+#gramx-changes-root .gx-card.gx-expanded .gx-desc.gx-clamp {
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  line-clamp: unset !important;
+  overflow: visible !important;
+}
+
+.gx-see-more,
+.cool-annotation .gx-see-more,
+#gramx-changes-root .gx-see-more {
+  display: inline-block !important;
+  margin: 4px 0 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  color: #2563eb !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+}
+
+.gx-see-more.gx-see-more-hidden,
+.cool-annotation .gx-see-more.gx-see-more-hidden,
+#gramx-changes-root .gx-see-more.gx-see-more-hidden {
+  display: none !important;
+}
+
+.gx-see-more:hover,
+.cool-annotation .gx-see-more:hover,
+#gramx-changes-root .gx-see-more:hover {
+  text-decoration: underline !important;
+}
+
+.cool-annotation.gx-redline-card.gx-expanded,
+#gramx-changes-root .gx-card.gx-expanded {
+  z-index: 20 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   v69 — no mid-cut text; See more only when content overflows
+   ══════════════════════════════════════════════════════════════════ */

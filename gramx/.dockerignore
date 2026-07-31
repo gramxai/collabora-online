@@ -1,0 +1,6 @@
+**
+!branding/
+!branding/**
+!scripts/
+!scripts/**
+!Dockerfile
