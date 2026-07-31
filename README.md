@@ -2,15 +2,24 @@
 
 > **GramX fork** of [CollaboraOnline/online](https://github.com/CollaboraOnline/online) for custom CODE image builds.
 >
-> Branch **`dev`** contains GramX branding overlays under [`gramx/`](./gramx/).
-> Build the branded image with:
+> Branch **`dev`** contains the full GramX stack under [`gramx/`](./gramx/) —
+> branded Collabora (track-changes + AI UI), Node/Go WOPI hosts with AI proxy,
+> and compose files. Source synced from `collabra-with-ai-updateUI`.
 >
 > ```bash
 > git checkout dev
+> cd gramx
+> docker compose --profile go up -d --build collabora wopi-demo-go
+> # UI: http://localhost:4220
+> ```
+>
+> Collabora image only:
+>
+> ```bash
 > docker build -f gramx/Dockerfile -t gramx-collabora:dev gramx
 > ```
 >
-> See [`gramx/README.md`](./gramx/README.md) for run instructions.
+> See [`gramx/README.md`](./gramx/README.md).
 
 > [!IMPORTANT]
 > **About this repository.** Active development of Collabora Online has moved to our

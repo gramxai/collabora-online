@@ -1,7 +1,6 @@
-# Pinned Collabora CODE base with GramX branding overlays.
-# Includes track-changes ExtractDocumentStructure support.
-ARG CODE_TAG=26.04.2.1.1
-FROM collabora/code:${CODE_TAG}
+# Pinned: 26.04.2.1.1 (2026-07-01) includes .uno:ExtractDocumentStructure?filter=trackchanges.
+# A stale local "latest" was the reason the extract API didn't work — pinning forces the right pull.
+FROM collabora/code:26.04.2.1.1
 
 USER root
 
@@ -34,6 +33,8 @@ RUN set -eux; \
   /poc-patch-cool-html.sh
 
 # coolwsd sets DISABLE_REDLINE=1 unless per_document.redlining_as_comments=true
+# (see docker-compose extra_params). Unsetting here alone is not enough — coolwsd
+# re-sets the env from config during startup.
 RUN printf '%s\n' \
   '#!/bin/bash' \
   'unset DISABLE_REDLINE' \

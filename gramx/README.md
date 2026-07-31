@@ -1,49 +1,66 @@
-# GramX custom Collabora CODE image
-#
-# Builds on top of official `collabora/code` and injects GramX branding +
-# track-changes UI overlays. Source for these overlays lives in this folder
-# on the `dev` branch of https://github.com/gramxai/collabora-online
+# GramX Collabora + AI WOPI stack
 
-## Build
+Synced from `collabra-with-ai-updateUI` onto the `dev` branch of
+[gramxai/collabora-online](https://github.com/gramxai/collabora-online).
 
-From this directory (`gramx/`):
+This folder is the source of truth for:
+
+- **Custom Collabora CODE image** — branding, track-changes UI, AI assistant overlays (`branding/`, `Dockerfile`)
+- **WOPI hosts with AI** — Node (`wopi-demo/`) and Go (`wopi-demo-go/`, preferred for deploy)
+- **Local + cloud compose** — `docker-compose.yml`, `docker-compose.deploy.yml`
+
+## Build Collabora image
 
 ```bash
+cd gramx
 docker build -t gramx-collabora:dev .
 ```
 
-From the repo root:
+Or from repo root:
 
 ```bash
 docker build -f gramx/Dockerfile -t gramx-collabora:dev gramx
 ```
 
-Optional base tag override:
+## Run full local stack (AI + track changes)
+
+Node WOPI (default):
 
 ```bash
-docker build --build-arg CODE_TAG=26.04.2.1.1 -t gramx-collabora:dev .
+cd gramx
+docker compose up -d --build
+# UI: http://localhost:4210
 ```
 
-## Run (smoke)
+Go WOPI (AI proxy + performance path):
 
 ```bash
-docker run --rm -p 19980:9980 \
-  -e DONT_GEN_SSL_CERT=YES \
-  -e "extra_params=--o:ssl.enable=false --o:ssl.termination=false --o:per_document.redlining_as_comments=true --o:storage.wopi.host[0]=.* --o:net.post_allow.host[0]=.*" \
-  --cap-add MKNOD \
-  --name gramx-collabora-dev \
-  gramx-collabora:dev
+cd gramx
+docker compose --profile go up -d --build collabora wopi-demo-go
+# UI: http://localhost:4220
 ```
 
-Then:
+Optional AI provider (OpenAI-compatible):
 
 ```bash
-curl -sf http://localhost:19980/hosting/discovery | head
-curl -sf http://localhost:19980/browser/dist/branding.js | head
+export AI_API_URL=https://api.openai.com/v1
+export AI_API_KEY=sk-...
+export AI_MODEL=gpt-4o-mini
 ```
+
+Without those env vars, the WOPI host still exposes AI endpoints with a local POC fallback.
+
+## Cloud images
+
+```bash
+./scripts/build-and-push-images.sh
+docker compose -f docker-compose.deploy.yml --env-file .env.deploy up -d
+```
+
+See `.env.example` for required public URLs and AI keys.
 
 ## Notes
 
-- Active Collabora engine development is on Gerrit; this GitHub fork is for GramX packaging/branding.
-- Pair this image with the Go WOPI host from `collabra-with-ai-updateUI` for a full local stack.
-- Before cloud deploy, set `brandProductURL` in `branding/branding.js` to your docs host and rebuild.
+- Collabora must run with `per_document.redlining_as_comments=true` (already in compose) or track-changes extraction returns empty.
+- Before cloud deploy, set `brandProductURL` in `branding/branding.js` to your docs host and rebuild Collabora.
+- Active Collabora engine development remains on Gerrit; this fork packages GramX UI/AI overlays + WOPI demo hosts.

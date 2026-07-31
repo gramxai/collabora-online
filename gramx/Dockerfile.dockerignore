@@ -1,0 +1,8 @@
+# Used only when building the Collabora CODE image (this Dockerfile).
+**
+!branding/
+!branding/**
+!scripts/
+!scripts/patch-cache-bust.sh
+!scripts/patch-cool-html.sh
+!Dockerfile

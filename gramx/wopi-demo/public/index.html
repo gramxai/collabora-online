@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GramX Docs</title>
+    <style>
+      :root {
+        --gx-blue: #1a6bff;
+        --gx-text: #202124;
+        --gx-muted: #5f6368;
+        --gx-border: #dadce0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #f5f6fa;
+        color: var(--gx-text);
+        font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      }
+      .shell {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+      }
+      #doc-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        background: #fff;
+        border-bottom: 1px solid var(--gx-border);
+        z-index: 5;
+      }
+      #doc-bar label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--gx-muted);
+      }
+      #doc-select,
+      #user-select,
+      #load-count {
+        min-width: 0;
+        height: 34px;
+        border: 1px solid var(--gx-border);
+        border-radius: 8px;
+        padding: 0 10px;
+        font-size: 13px;
+        background: #fff;
+      }
+      #doc-select {
+        min-width: min(280px, 50vw);
+        flex: 1 1 220px;
+      }
+      #user-select {
+        min-width: 150px;
+      }
+      #load-count {
+        width: 72px;
+      }
+      #doc-open,
+      #doc-refresh,
+      #load-same,
+      #load-multi {
+        height: 34px;
+        border: 0;
+        border-radius: 8px;
+        padding: 0 12px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      #doc-open {
+        background: var(--gx-blue);
+        color: #fff;
+      }
+      #doc-refresh {
+        background: #f1f3f4;
+        color: var(--gx-text);
+      }
+      #load-same {
+        background: #e8f0fe;
+        color: #174ea6;
+      }
+      #load-multi {
+        background: #fce8e6;
+        color: #c5221f;
+      }
+      #doc-hint {
+        font-size: 11px;
+        color: var(--gx-muted);
+        width: 100%;
+      }
+      #user-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      #user-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--gx-blue);
+      }
+      #status {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 20;
+        padding: 0.45rem 0.9rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        background: var(--gx-blue);
+        color: #fff;
+        display: none;
+        box-shadow: 0 4px 16px rgba(26, 107, 255, 0.28);
+      }
+      #status.error {
+        background: #7f1d1d;
+        display: block;
+      }
+      #status.loading {
+        display: block;
+      }
+      #editor-wrap {
+        position: relative;
+        min-height: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #f0f2f5;
+      }
+      iframe {
+        border: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        background: #f0f2f5;
+        vertical-align: top;
+      }
+
+      /* Collabora SDK AI Assistant host UI (UI_InsertAIContent) */
+      #ai-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background: rgba(32, 33, 36, 0.28);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      #ai-backdrop.open {
+        display: flex;
+      }
+      #ai-panel {
+        width: min(520px, 100%);
+        background: #fff;
+        border: 1px solid var(--gx-border);
+        border-radius: 16px;
+        box-shadow: 0 16px 48px rgba(15, 23, 42, 0.18);
+        overflow: hidden;
+      }
+      #ai-panel header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border-bottom: 1px solid #e8eaed;
+      }
+      #ai-panel header h2 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 650;
+      }
+      #ai-panel header .meta {
+        color: var(--gx-muted);
+        font-size: 12px;
+      }
+      #ai-panel .body {
+        padding: 14px 16px 16px;
+        display: grid;
+        gap: 10px;
+      }
+      #ai-panel label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--gx-muted);
+      }
+      #ai-context,
+      #ai-prompt,
+      #ai-output {
+        width: 100%;
+        border: 1px solid var(--gx-border);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font: inherit;
+        font-size: 13px;
+        line-height: 1.45;
+        resize: vertical;
+        color: var(--gx-text);
+        background: #fff;
+      }
+      #ai-context {
+        min-height: 72px;
+        background: #f8f9fa;
+      }
+      #ai-prompt {
+        min-height: 56px;
+      }
+      #ai-output {
+        min-height: 96px;
+        background: #f8fbff;
+      }
+      #ai-modes {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      #ai-modes button,
+      #ai-actions button,
+      #ai-close {
+        border: 1px solid var(--gx-border);
+        background: #fff;
+        color: var(--gx-text);
+        border-radius: 999px;
+        padding: 7px 12px;
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      #ai-modes button.active {
+        background: #e8f0fe;
+        border-color: #aecbfa;
+        color: #174ea6;
+      }
+      #ai-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      #ai-generate {
+        background: #1a73e8 !important;
+        border-color: #1a73e8 !important;
+        color: #fff !important;
+      }
+      #ai-insert {
+        background: #188038 !important;
+        border-color: #188038 !important;
+        color: #fff !important;
+      }
+      #ai-insert:disabled,
+      #ai-generate:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      #ai-error {
+        display: none;
+        color: #c5221f;
+        font-size: 12.5px;
+      }
+      #ai-error.show {
+        display: block;
+      }
+      #ai-close {
+        padding: 4px 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div id="doc-bar">
+        <label for="doc-select">Document</label>
+        <select id="doc-select" title="Files from test-docs/ + samples/"></select>
+        <label for="user-select">User</label>
+        <select id="user-select" title="POC test users (WOPI identity)"></select>
+        <span id="user-badge"><span id="user-dot"></span><span id="user-label">—</span></span>
+        <button type="button" id="doc-open">Open</button>
+        <button type="button" id="doc-refresh">Refresh</button>
+        <label for="load-count">Tabs</label>
+        <select id="load-count" title="How many browser tabs to spawn">
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="5" selected>5</option>
+          <option value="8">8</option>
+          <option value="10">10</option>
+        </select>
+        <button type="button" id="load-same" title="Same document, N different users (1 Collabora kit)">
+          Same doc × N
+        </button>
+        <button type="button" id="load-multi" title="N documents, N users (N Collabora kits — RAM pressure)">
+          Multi doc × N
+        </button>
+        <div id="doc-hint">
+          Drop .docx into <code>test-docs/</code>. Allow pop-ups for load tests.
+          Same doc = co-edit fan-in · Multi doc = separate kits (watch
+          <code>./scripts/stats-memory.sh --watch</code>).
+        </div>
+      </div>
+      <div id="status" class="loading">Fetching Collabora discovery…</div>
+      <div id="editor-wrap">
+        <iframe
+          id="collabora-frame"
+          name="collabora-poc"
+          title="Collabora editor"
+          allow="clipboard-read; clipboard-write"
+        ></iframe>
+      </div>
+    </div>
+    <form id="collabora-form" method="post" target="collabora-poc" style="display: none">
+      <input type="hidden" name="access_token" id="access_token" />
+    </form>
+
+    <div id="ai-backdrop" aria-hidden="true">
+      <div id="ai-panel" role="dialog" aria-labelledby="ai-title">
+        <header>
+          <div>
+            <h2 id="ai-title">AI Assistant</h2>
+            <div class="meta" id="ai-meta">Collabora SDK insert flow</div>
+          </div>
+          <button type="button" id="ai-close" aria-label="Close">✕</button>
+        </header>
+        <div class="body">
+          <div>
+            <label for="ai-context">Selection / tracked change</label>
+            <textarea id="ai-context" placeholder="Text from the document or track-change card"></textarea>
+          </div>
+          <div>
+            <label>Mode</label>
+            <div id="ai-modes">
+              <button type="button" data-mode="rewrite" class="active">Rewrite</button>
+              <button type="button" data-mode="suggest">Suggest</button>
+              <button type="button" data-mode="explain">Explain</button>
+            </div>
+          </div>
+          <div>
+            <label for="ai-prompt">Instruction</label>
+            <textarea id="ai-prompt" placeholder="e.g. Make this clearer for a commercial lease"></textarea>
+          </div>
+          <div>
+            <label for="ai-output">Result</label>
+            <textarea id="ai-output" placeholder="Generated text appears here"></textarea>
+          </div>
+          <div id="ai-error"></div>
+          <div id="ai-actions">
+            <button type="button" id="ai-generate">Generate</button>
+            <button type="button" id="ai-insert" disabled>Insert into document</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let frameWin = null;
+      let aiMode = "rewrite";
+      let aiMeta = { provider: "poc-local", model: "poc-local" };
+
+      function frame() {
+        return frameWin || document.getElementById("collabora-frame").contentWindow;
+      }
+
+      function postToCool(messageId, values) {
+        const target = frame();
+        if (!target) return;
+        target.postMessage(
+          JSON.stringify({
+            MessageId: messageId,
+            SendTime: Date.now(),
+            Values: values || {},
+          }),
+          "*",
+        );
+      }
+
+      function openAssistant(seed) {
+        const backdrop = document.getElementById("ai-backdrop");
+        const ctx = document.getElementById("ai-context");
+        const prompt = document.getElementById("ai-prompt");
+        const out = document.getElementById("ai-output");
+        const err = document.getElementById("ai-error");
+        const insert = document.getElementById("ai-insert");
+        ctx.value = (seed && seed.context) || ctx.value || "";
+        if (seed && seed.prompt) prompt.value = seed.prompt;
+        if (seed && seed.mode) setMode(seed.mode);
+        out.value = "";
+        insert.disabled = true;
+        err.className = "";
+        err.textContent = "";
+        document.getElementById("ai-meta").textContent =
+          aiMeta.provider === "remote"
+            ? "Provider: " + aiMeta.model
+            : "Local POC assistant (set AI_API_URL for a real model)";
+        backdrop.classList.add("open");
+        backdrop.setAttribute("aria-hidden", "false");
+        prompt.focus();
+      }
+
+      function closeAssistant() {
+        const backdrop = document.getElementById("ai-backdrop");
+        backdrop.classList.remove("open");
+        backdrop.setAttribute("aria-hidden", "true");
+      }
+
+      function setMode(mode) {
+        aiMode = mode;
+        document.querySelectorAll("#ai-modes button").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-mode") === mode);
+        });
+      }
+
+      async function generate() {
+        const err = document.getElementById("ai-error");
+        const out = document.getElementById("ai-output");
+        const insert = document.getElementById("ai-insert");
+        const gen = document.getElementById("ai-generate");
+        err.className = "";
+        err.textContent = "";
+        gen.disabled = true;
+        insert.disabled = true;
+        try {
+          const res = await fetch("/api/ai/complete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              mode: aiMode,
+              context: document.getElementById("ai-context").value,
+              prompt: document.getElementById("ai-prompt").value,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || res.statusText);
+          out.value = data.text || "";
+          insert.disabled = !out.value.trim() || aiMode === "explain";
+          if (data.provider) {
+            aiMeta = { provider: data.provider, model: data.model || data.provider };
+            document.getElementById("ai-meta").textContent =
+              "Provider: " + aiMeta.model;
+          }
+        } catch (e) {
+          err.textContent = e.message || String(e);
+          err.className = "show";
+        } finally {
+          gen.disabled = false;
+        }
+      }
+
+      function insertIntoDocument() {
+        const text = document.getElementById("ai-output").value.trim();
+        if (!text) return;
+        // Turn on track changes, then replace/insert selection via Action_Paste.
+        postToCool("Send_UNO_Command", { Command: ".uno:TrackChanges" });
+        setTimeout(() => {
+          postToCool("Action_Paste", {
+            Mimetype: "text/plain;charset=utf-8",
+            Data: text,
+          });
+        }, 400);
+        closeAssistant();
+      }
+
+      function onCoolMessage(event) {
+        let msg = event.data;
+        if (typeof msg === "string") {
+          try {
+            msg = JSON.parse(msg);
+          } catch {
+            return;
+          }
+        }
+        if (!msg || !msg.MessageId) return;
+
+        if (msg.MessageId === "App_LoadingStatus") {
+          if (msg.Values && msg.Values.Status === "Document_Loaded") {
+            postToCool("Host_PostmessageReady");
+            // Selection floating toolbar AI icon (Collabora Insert_ContextualButton).
+            postToCool("Insert_ContextualButton", {
+              id: "gx_ai_sel",
+              imgurl: location.origin + "/ai-sparkle.svg",
+              hint: "Rewrite with AI (track changes)",
+              label: "AI",
+            });
+            postToCool("Insert_Button", {
+              id: "gx_ai_assistant",
+              imgurl: location.origin + "/ai-sparkle.svg",
+              hint: "AI Assistant",
+              label: "AI Assistant",
+              mobile: false,
+              tablet: false,
+              insertBefore: "print",
+            });
+          }
+          return;
+        }
+
+        if (msg.MessageId === "UI_InsertAIContent") {
+          openAssistant({
+            mode: "rewrite",
+            prompt: "Improve clarity while keeping legal meaning.",
+          });
+          return;
+        }
+
+        // Branding opens its own in-editor dialog for selection AI.
+        if (
+          msg.MessageId === "Clicked_Button" &&
+          msg.Values &&
+          (msg.Values.Id === "gx_ai_sel" || msg.Values.Id === "gx_ai_assistant")
+        ) {
+          return;
+        }
+
+        if (msg.MessageId === "GramX_PasteAI" && msg.Values && msg.Values.text) {
+          postToCool("Send_UNO_Command", { Command: ".uno:TrackChanges" });
+          setTimeout(() => {
+            postToCool("Action_Paste", {
+              Mimetype: "text/plain;charset=utf-8",
+              Data: msg.Values.text,
+            });
+          }, 400);
+          return;
+        }
+
+        // Branding AI dialog (iframe CSP blocks fetch to :3200) → host proxy.
+        if (msg.MessageId === "GramX_AIComplete") {
+          const v = msg.Values || {};
+          const requestId = v.requestId;
+          (async () => {
+            try {
+              const res = await fetch("/api/ai/complete", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  mode: v.mode || "rewrite",
+                  context: v.context || "",
+                  prompt: v.prompt || "",
+                }),
+              });
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok) throw new Error(data.error || res.statusText);
+              postToCool("GramX_AICompleteResult", {
+                requestId,
+                text: data.text || "",
+                provider: data.provider,
+                model: data.model,
+              });
+            } catch (e) {
+              postToCool("GramX_AICompleteResult", {
+                requestId,
+                error: e.message || String(e),
+              });
+            }
+          })();
+          return;
+        }
+
+        // From branding.js track-change cards (fallback host dialog)
+        if (msg.MessageId === "GramX_AskAI") {
+          const v = msg.Values || {};
+          openAssistant({
+            context: v.context || "",
+            prompt: v.prompt || "Suggest a clearer alternative for this tracked change.",
+            mode: v.mode || "suggest",
+          });
+        }
+      }
+
+      function selectedFileFromUrl() {
+        return new URLSearchParams(location.search).get("file") || "";
+      }
+
+      function selectedUserFromUrl() {
+        return new URLSearchParams(location.search).get("user") || "";
+      }
+
+      function fillDocSelect(files, selected) {
+        const sel = document.getElementById("doc-select");
+        sel.innerHTML = "";
+        (files || []).forEach((f) => {
+          const opt = document.createElement("option");
+          opt.value = f.name;
+          opt.textContent = `${f.name}  (${f.sizeLabel} · ${f.source})`;
+          if (f.name === selected) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        if (!sel.value && files && files[0]) sel.value = files[0].name;
+      }
+
+      function fillUserSelect(users, selected) {
+        const sel = document.getElementById("user-select");
+        sel.innerHTML = "";
+        (users || []).forEach((u) => {
+          const opt = document.createElement("option");
+          opt.value = u.id;
+          opt.textContent = u.name;
+          opt.dataset.color = u.color || "#1a73e8";
+          if (u.id === selected) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        if (!sel.value && users && users[0]) sel.value = users[0].id;
+        updateUserBadge(users);
+      }
+
+      function updateUserBadge(users) {
+        const sel = document.getElementById("user-select");
+        const u = (users || []).find((x) => x.id === sel.value) || {
+          name: sel.value,
+          color: "#1a73e8",
+        };
+        document.getElementById("user-label").textContent = u.name || sel.value;
+        document.getElementById("user-dot").style.background = u.color || "#1a73e8";
+        document.title = `${u.shortName || u.name || "POC"} · GramX Docs`;
+      }
+
+      let cachedUsers = [];
+      let cachedFiles = [];
+
+      async function loadDocList() {
+        const res = await fetch("/api/docs");
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || res.statusText);
+        cachedUsers = data.users || [];
+        cachedFiles = data.files || [];
+        fillDocSelect(data.files, selectedFileFromUrl() || data.defaultFile);
+        fillUserSelect(cachedUsers, selectedUserFromUrl() || cachedUsers[0]?.id);
+        return data;
+      }
+
+      async function openDocument(fileName, userId) {
+        const status = document.getElementById("status");
+        const name = fileName || document.getElementById("doc-select").value;
+        const user = userId || document.getElementById("user-select").value;
+        if (!name) throw new Error("No document selected");
+        if (!user) throw new Error("No user selected");
+
+        status.style.display = "block";
+        status.className = "loading";
+        status.textContent = `Opening ${name} as ${user}…`;
+
+        const res = await fetch(
+          "/api/config?file=" +
+            encodeURIComponent(name) +
+            "&user=" +
+            encodeURIComponent(user),
+        );
+        const cfg = await res.json();
+        if (!res.ok) throw new Error(cfg.error || res.statusText);
+
+        if (cfg.files) {
+          cachedFiles = cfg.files;
+          fillDocSelect(cfg.files, cfg.fileName);
+        }
+        if (cfg.users) {
+          cachedUsers = cfg.users;
+          fillUserSelect(cfg.users, cfg.user?.id || user);
+        }
+        aiMeta = {
+          provider: cfg.aiConfigured ? "remote" : "poc-local",
+          model: cfg.aiModel || "poc-local",
+        };
+        document.getElementById("access_token").value = cfg.accessToken;
+        const form = document.getElementById("collabora-form");
+        form.action = cfg.editorUrl;
+
+        const iframe = document.getElementById("collabora-frame");
+        iframe.src = "about:blank";
+        frameWin = iframe.contentWindow;
+
+        const url = new URL(location.href);
+        url.searchParams.set("file", name);
+        url.searchParams.set("user", user);
+        history.replaceState({}, "", url);
+
+        form.submit();
+        setTimeout(() => {
+          status.style.display = "none";
+        }, 2800);
+      }
+
+      function sessionUrl(file, user) {
+        const url = new URL(location.origin + location.pathname);
+        url.searchParams.set("file", file);
+        url.searchParams.set("user", user);
+        return url.toString();
+      }
+
+      function spawnTabs(mode) {
+        const status = document.getElementById("status");
+        const n = Math.min(
+          Number(document.getElementById("load-count").value) || 5,
+          cachedUsers.length || 10,
+        );
+        const file = document.getElementById("doc-select").value;
+        const files = cachedFiles.length ? cachedFiles : [{ name: file }];
+        let opened = 0;
+        let blocked = 0;
+
+        for (let i = 0; i < n; i++) {
+          const user = cachedUsers[i] || { id: `user-${String(i + 1).padStart(2, "0")}` };
+          const docName =
+            mode === "multi" ? files[i % files.length].name : file;
+          const w = window.open(
+            sessionUrl(docName, user.id),
+            `gx-load-${mode}-${user.id}`,
+            "noopener,noreferrer",
+          );
+          if (!w) blocked += 1;
+          else opened += 1;
+        }
+
+        status.style.display = "block";
+        status.className = blocked ? "error" : "loading";
+        status.textContent = blocked
+          ? `Opened ${opened}/${n} — allow pop-ups for this site, then retry`
+          : `Opened ${opened} tabs (${mode === "same" ? "same doc · " + n + " users" : "multi doc · " + n + " kits"})`;
+        setTimeout(() => {
+          if (!blocked) status.style.display = "none";
+        }, 4000);
+      }
+
+      async function boot() {
+        const status = document.getElementById("status");
+        window.addEventListener("message", onCoolMessage);
+        document.getElementById("ai-close").addEventListener("click", closeAssistant);
+        document.getElementById("ai-backdrop").addEventListener("click", (ev) => {
+          if (ev.target.id === "ai-backdrop") closeAssistant();
+        });
+        document.querySelectorAll("#ai-modes button").forEach((btn) => {
+          btn.addEventListener("click", () => setMode(btn.getAttribute("data-mode")));
+        });
+        document.getElementById("ai-generate").addEventListener("click", generate);
+        document.getElementById("ai-insert").addEventListener("click", insertIntoDocument);
+        document.getElementById("doc-open").addEventListener("click", () => {
+          openDocument().catch((err) => {
+            status.className = "error";
+            status.textContent = "Failed to open: " + (err.message || err);
+          });
+        });
+        document.getElementById("doc-refresh").addEventListener("click", () => {
+          loadDocList().catch((err) => {
+            status.className = "error";
+            status.textContent = "Refresh failed: " + (err.message || err);
+          });
+        });
+        document.getElementById("user-select").addEventListener("change", () => {
+          updateUserBadge(cachedUsers);
+        });
+        document.getElementById("load-same").addEventListener("click", () => spawnTabs("same"));
+        document.getElementById("load-multi").addEventListener("click", () => spawnTabs("multi"));
+
+        try {
+          await loadDocList();
+          await openDocument(
+            selectedFileFromUrl() || document.getElementById("doc-select").value,
+            selectedUserFromUrl() || document.getElementById("user-select").value,
+          );
+        } catch (err) {
+          status.className = "error";
+          status.textContent = "Failed to start editor: " + (err.message || err);
+        }
+      }
+      boot();
+    </script>
+  </body>
+</html>

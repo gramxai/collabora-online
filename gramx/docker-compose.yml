@@ -1,0 +1,114 @@
+# Collabora UI POC — does not use GramX / OCIS WOPI path.
+# Ports chosen to avoid GramX co-edit (9981) and common 3200 conflicts.
+# Override: WOPI_PORT=4210 COLLABORA_PORT=19980 docker compose up -d
+services:
+  collabora:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${COLLABORA_IMAGE:-gramx-collabora:dev}
+    restart: unless-stopped
+    ports:
+      - "${COLLABORA_PORT:-19980}:9980"
+    environment:
+      # Allow WOPI host (browser origin + docker service name)
+      aliasgroup1: http://localhost:${WOPI_PORT:-4210},http://127.0.0.1:${WOPI_PORT:-4210},http://wopi-demo:3200,http://wopi-demo-go:3200,http://localhost:${WOPI_GO_PORT:-4220},http://127.0.0.1:${WOPI_GO_PORT:-4220},http://host.docker.internal:${WOPI_PORT:-4210},http://host.docker.internal:${WOPI_GO_PORT:-4220}
+      DONT_GEN_SSL_CERT: "YES"
+      # redlining_as_comments=true is REQUIRED: when false, coolwsd sets
+      # DISABLE_REDLINE=1 and AcceptTrackedChanges returns {"redlines":[]}.
+      extra_params: >-
+        --o:ssl.enable=false
+        --o:ssl.termination=false
+        --o:ssl.ssl_verification=false
+        --o:net.post_allow.host[0]=.*
+        --o:storage.wopi.host[0]=.*
+        --o:user_interface.use_integration_theme=true
+        --o:user_interface.mode=compact
+        --o:welcome.enable=false
+        --o:per_document.redlining_as_comments=true
+    cap_add:
+      - MKNOD
+    mem_limit: ${COLLABORA_MEM_LIMIT:-1g}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bash",
+          "-c",
+          "exec 3<>/dev/tcp/127.0.0.1/9980 && echo -e 'GET /hosting/discovery HTTP/1.1\\r\\nHost: localhost:9980\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep '200 OK'",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 40s
+
+  wopi-demo:
+    build:
+      context: ./wopi-demo
+      dockerfile: Dockerfile
+    image: gramx-collabora-wopi-demo:latest
+    restart: unless-stopped
+    ports:
+      - "${WOPI_PORT:-4210}:3200"
+    environment:
+      PORT: "3200"
+      # URL the browser uses to reach Collabora
+      COLLABORA_PUBLIC_URL: http://localhost:${COLLABORA_PORT:-19980}
+      # URL this container uses to fetch /hosting/discovery
+      COLLABORA_INTERNAL_URL: http://collabora:9980
+      # URL Collabora uses to fetch the file (from inside docker network)
+      WOPI_HOST_URL: http://wopi-demo:3200
+      # Browser-facing WOPI base (info only; kit uses WOPI_HOST_URL)
+      WOPI_PUBLIC_URL: http://localhost:${WOPI_PORT:-4210}
+      # Drop-in test docs (host folder mounted below) — no Collabora rebuild
+      WOPI_DOCS_DIR: /docs
+      WOPI_SAMPLE: ${WOPI_SAMPLE:-lease-agreement.docx}
+      # Optional OpenAI-compatible AI (Collabora SDK AI Assistant host path).
+      AI_API_URL: ${AI_API_URL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-gpt-4o-mini}
+    volumes:
+      # Put .docx files here on the host; they appear in the POC picker immediately.
+      - ./test-docs:/docs
+      # Live-edit Node UI/server without rebuilding the image
+      - ./wopi-demo/server.js:/app/server.js:ro
+      - ./wopi-demo/public:/app/public:ro
+    depends_on:
+      collabora:
+        condition: service_healthy
+
+  # Go parity implementation. Opt in with:
+  # docker compose --profile go up -d collabora wopi-demo-go
+  # The Node wopi-demo remains the default and is not removed. Go uses its own
+  # volume so two demo hosts cannot race while saving the same local file.
+  wopi-demo-go:
+    profiles: ["go"]
+    build:
+      context: .
+      dockerfile: wopi-demo-go/Dockerfile
+    image: gramx-collabora-wopi-demo-go:latest
+    restart: unless-stopped
+    ports:
+      - "${WOPI_GO_PORT:-4220}:3200"
+    environment:
+      PORT: "3200"
+      COLLABORA_PUBLIC_URL: http://localhost:${COLLABORA_PORT:-19980}
+      COLLABORA_INTERNAL_URL: http://collabora:9980
+      WOPI_HOST_URL: http://wopi-demo-go:3200
+      WOPI_PUBLIC_URL: http://localhost:${WOPI_GO_PORT:-4220}
+      WOPI_DOCS_DIR: /docs
+      WOPI_PUBLIC_DIR: /app/public
+      WOPI_SAMPLES_DIR: /app/samples
+      WOPI_SAMPLE: ${WOPI_SAMPLE:-lease-agreement.docx}
+      WOPI_MAX_FILE_SIZE: ${WOPI_MAX_FILE_SIZE:-104857600}
+      AI_API_URL: ${AI_API_URL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-gpt-4o-mini}
+    volumes:
+      - wopi-go-docs:/docs
+    depends_on:
+      collabora:
+        condition: service_healthy
+
+volumes:
+  wopi-go-docs:

@@ -1,6 +1,8 @@
-**
-!branding/
-!branding/**
-!scripts/
-!scripts/**
-!Dockerfile
+.git
+.env
+.env.*
+!.env.example
+**/.DS_Store
+**/node_modules
+**/*_load-reports*
+*.zip

@@ -1,0 +1,9 @@
+**
+!wopi-demo-go/
+!wopi-demo-go/go.mod
+!wopi-demo-go/*.go
+!wopi-demo/
+!wopi-demo/public/
+!wopi-demo/public/**
+!wopi-demo/samples/
+!wopi-demo/samples/**
