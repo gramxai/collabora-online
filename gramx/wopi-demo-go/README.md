@@ -1,35 +1,29 @@
-# GramX Go WOPI demo
+# GramX Go WOPI host
 
-Go parity implementation of `../wopi-demo/server.js`. The Node demo remains available and unchanged.
+Go WOPI host for the GramX Collabora POC — serves the host UI, AI proxy, and WOPI endpoints.
 
 ## What it implements
 
-- Host UI and static assets from the existing Node demo
+- Host UI and static assets (`public/`)
 - `GET /health`
 - `GET /api/docs`, `/api/users`, and `/api/config`
-- `POST /api/ai/complete` with the same local fallback and OpenAI-compatible remote API
+- `POST /api/ai/complete` with local fallback and OpenAI-compatible remote API
 - WOPI `CheckFileInfo`, `GetFile`, and `PutFile`
 - Bounded request bodies, path validation, per-file write serialization, and atomic file replacement
 
-It intentionally advertises `SupportsLocks: false`, matching the Node POC. It is not a complete production WOPI host.
+It intentionally advertises `SupportsLocks: false`. This is a POC host, not a production WOPI implementation.
 
 ## Run
 
-From `collabra-with-ai-updateUI`:
+From `gramx/`:
 
 ```bash
-# Node stays on :4210; Go runs on :4220.
-docker compose --profile go up -d collabora wopi-demo-go
-open http://localhost:4220
+docker compose up -d --build
+open http://localhost:4210
 
-# Branding inside Collabora still points brandProductURL at
-# http://localhost:3200/ for in-editor icons. Host UI AI still works via
-# postMessage. For a clean Go-only local demo, either rebuild Collabora after
-# setting brandProductURL to http://localhost:4220/ or copy the sparkle SVG
-# into branding/icons before the Collabora image build.
-
-# Add a document to Go's isolated persistent volume.
-docker compose --profile go cp ./my-document.docx wopi-demo-go:/docs/my-document.docx
+# Add a document to the host drop-in folder.
+mkdir -p test-docs
+cp ./my-document.docx test-docs/
 
 # Tests
 docker run --rm \
@@ -38,8 +32,6 @@ docker run --rm \
   go test ./...
 ```
 
-The Go and Node demos deliberately use separate writable storage. Editing a baked sample in Go creates a persistent copy in the `wopi-go-docs` volume; the image's original sample remains unchanged.
-
 ## Configuration
 
 | Variable | Default | Purpose |
@@ -47,11 +39,11 @@ The Go and Node demos deliberately use separate writable storage. Editing a bake
 | `PORT` | `3200` | HTTP listen port |
 | `COLLABORA_PUBLIC_URL` | `http://localhost:19980` | URL used by the browser |
 | `COLLABORA_INTERNAL_URL` | `http://collabora:9980` | Discovery URL used by this service |
-| `WOPI_HOST_URL` | `http://wopi-demo-go:3200` | WOPI URL Collabora calls |
+| `WOPI_HOST_URL` | `http://wopi-go:3200` | WOPI URL Collabora calls |
 | `WOPI_PUBLIC_URL` | `http://localhost:3200` | Informational browser-facing base URL |
 | `WOPI_DOCS_DIR` | `../test-docs` | Writable drop-in document directory |
-| `WOPI_SAMPLES_DIR` | `../wopi-demo/samples` | Fallback sample directory |
-| `WOPI_PUBLIC_DIR` | `../wopi-demo/public` | Existing host UI assets |
+| `WOPI_SAMPLES_DIR` | `./samples` | Fallback sample directory |
+| `WOPI_PUBLIC_DIR` | `./public` | Host UI assets |
 | `WOPI_SAMPLE` | `lease-agreement.docx` | Default document |
 | `WOPI_USER_COUNT` | `10` | POC identities, clamped to 1–20 |
 | `WOPI_MAX_FILE_SIZE` | `104857600` | Maximum PutFile body in bytes |
@@ -69,5 +61,3 @@ The current `poc-user-*` tokens are predictable and do not expire. Before exposi
 3. Replace filesystem lookup with the product's authorized storage layer.
 4. Add WOPI lock operations or use the existing OCIS collaboration service.
 5. Restrict CORS and Collabora's WOPI allowlist to exact production hosts.
-
-See `../AWS-DEPLOYMENT.md`.

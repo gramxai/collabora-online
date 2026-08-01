@@ -1,8 +1,9 @@
 /* GramX Collabora UI POC  branding + modern Tracked Changes panel
  *
  * v3: authoritative redline list parsed straight from the engine
- *     (commandvalues .uno:AcceptTrackedChanges), live auto-refresh on
- *     redlinetable* messages, per-change Accept/Reject by redline index,
+ *     (commandvalues .uno:AcceptTrackedChanges), redlinetable* messages keep
+ *     the cache current while the open drawer only rebuilds on user action,
+ *     per-change Accept/Reject by redline index,
  *     filters + search + JSON export, and a Get_TrackedChanges postMessage
  *     API for the host page (GramX).
  */
@@ -12,7 +13,7 @@
 	window.brandProductName = 'GramX Docs';
 	window.brandProductURL = 'http://localhost:3200/';
 	window.enableAccessibility = false;
-		window.__GRAMX_POC_BRANDING = 'v45-cross-browser-ui';
+		window.__GRAMX_POC_BRANDING = 'v47-stable-comment-layout';
 	window.gramxDebug = true; // set false to silence tracing
 	function dbg() {
 		if (!window.gramxDebug) return;
@@ -157,14 +158,13 @@
 		brandingToggleEl.title = custom
 			? 'Custom UI on — click for stock Collabora (perf test)'
 			: 'Stock Collabora on — click for GramX custom UI';
-		brandingToggleEl.innerHTML =
-			'<span class="gx-bt-dot" style="width:8px;height:8px;border-radius:50%;' +
-			'background:' +
-			(custom ? '#34d399' : '#9ca3af') +
-			';display:inline-block;flex:0 0 auto;"></span>' +
-			'<span class="gx-bt-label">' +
-			(custom ? 'Custom UI' : 'Stock UI') +
-			'</span>';
+		brandingToggleEl.setAttribute(
+			'aria-label',
+			custom ? 'Custom UI on' : 'Stock UI on',
+		);
+		brandingToggleEl.innerHTML = custom
+			? '<svg class="gx-bt-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="7" x="3" y="3" rx="1"/><rect width="9" height="7" x="3" y="14" rx="1"/><rect width="5" height="7" x="16" y="14" rx="1"/></svg>'
+			: '<svg class="gx-bt-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/></svg>';
 		brandingToggleEl.style.background = custom ? '#111827' : '#374151';
 	}
 
@@ -182,10 +182,10 @@
 			/* Inline styles so the control works even when branding.css is disabled */
 			brandingToggleEl.style.cssText =
 				'position:fixed;top:10px;right:12px;z-index:2147483646;' +
-				'display:inline-flex;align-items:center;gap:7px;' +
-				'height:32px;padding:0 12px;border-radius:999px;border:1px solid #d1d5db;' +
-				'background:#111827;color:#fff;font:600 12px/1 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;' +
-				'cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18);';
+				'display:inline-flex;align-items:center;justify-content:center;' +
+				'width:26px;height:26px;padding:0;border-radius:6px;border:1px solid #d1d5db;' +
+				'background:#111827;color:#fff;' +
+				'cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);';
 			brandingToggleEl.addEventListener('click', function (ev) {
 				ev.preventDefault();
 				ev.stopPropagation();
@@ -228,6 +228,17 @@
 	var lastFullPullAt = 0;
 	var FULL_PULL_COOLDOWN_MS = 2500;
 	var muteRedlinePullUntil = 0; // set while we are applying our own pull
+	// While the drawer is open, engine updates must not rebuild the list under
+	// the user's cursor — that reset scroll, collapsed cards and lost the
+	// selection mid-review. Rebuild only right after a user action; otherwise
+	// flag the list as stale and let the user pull the update in.
+	var panelRenderAllowedUntil = 0;
+	var panelUpdatePending = false;
+	var USER_ACTION_RENDER_WINDOW_MS = 4000;
+	var relayoutTimer = null;
+	// Our own decoration writes used to retrigger the MutationObserver, which
+	// re-decorated, which mutated again — margin cards drifted continuously.
+	var selfMutationUntil = 0;
 
 	function cacheSignature(list) {
 		var parts = [];
@@ -256,7 +267,8 @@
 		cacheSource = source;
 		cacheSig = sig;
 		if (same && !opts.forceRender) return false;
-		renderPanel();
+		if (panelRenderAllowed()) renderPanel();
+		else markPanelStale();
 		if (modalEl && !modalEl.classList.contains('gx-hidden')) renderModal();
 		if (!opts.skipEnrich) enrichManageChangesDialog();
 		if (!opts.skipNotify) notifyHost();
@@ -598,7 +610,13 @@
 			var data = list[i].sectionProperties && list[i].sectionProperties.data;
 			if (!data || !data.trackchange) continue;
 			out.push({
-				id: String(data.index != null ? data.index : data.id || i),
+				id: String(
+					data.index != null
+						? data.index
+						: String(data.id || '')
+								.replace(/^change-/i, '')
+								.replace(/\D.*$/, '') || i,
+				),
 				kind: kindFromDescription(data.description || data.type || ''),
 				type: data.type || '',
 				description: data.description || data.text || '(no description)',
@@ -634,6 +652,7 @@
 	 *  and surface what happened in the status line. */
 	function getChangesNow() {
 		dbg('getChangesNow: start; app?', !!getApp(), 'socket?', !!getSocket());
+		allowPanelRender();
 		hookSocket();
 		diag.lastRequestAt = Date.now();
 		requestRedlines({ force: true, withExtract: true });
@@ -809,6 +828,7 @@
 		for (var i = 0; i < results.length && i < cache.length; i++) {
 			if (results[i]) cache[i].text = results[i];
 		}
+		allowPanelRender();
 		renderPanel();
 		if (modalEl && !modalEl.classList.contains('gx-hidden')) renderModal();
 		enrichManageChangesDialog();
@@ -854,13 +874,42 @@
 		return 'probing... check console in 3s';
 	};
 
+	/** Normalize margin-card / cache ids to a numeric redline index. */
+	function normalizeRedlineIndex(id) {
+		var s = String(id == null ? '' : id).trim();
+		if (!s) return NaN;
+		if (/^change-/i.test(s)) s = s.slice(7);
+		var idx = parseInt(s, 10);
+		return isNaN(idx) ? NaN : idx;
+	}
+
 	/** Accept or reject one specific change by redline index (not cursor). */
 	function acceptById(id, reject) {
-		var key = reject ? 'RejectTrackedChange' : 'AcceptTrackedChange';
-		var args = {};
-		args[key] = { type: 'unsigned short', value: id };
-		uno('.uno:' + key, args);
-		scheduleRefresh(400);
+		var idx = normalizeRedlineIndex(id);
+		if (isNaN(idx)) {
+			dbg('acceptById: invalid id', id);
+			return;
+		}
+		var map = getMap();
+		var changeId = 'change-' + idx;
+		var fired = false;
+		if (map && typeof map.fire === 'function') {
+			try {
+				map.fire(reject ? 'RedlineReject' : 'RedlineAccept', { id: changeId });
+				fired = true;
+			} catch (e) {
+				dbg('acceptById: map.fire failed', e);
+			}
+		}
+		if (!fired) {
+			var key = reject ? 'RejectTrackedChange' : 'AcceptTrackedChange';
+			var args = {};
+			args[key] = { type: 'unsigned short', value: String(idx) };
+			uno('.uno:' + key, args);
+		}
+		allowPanelRender();
+		muteRedlinePullUntil = 0;
+		scheduleRefresh(350);
 	}
 
 	/* ---------------- panel UI ---------------- */
@@ -927,10 +976,12 @@
 		});
 		document.getElementById('gx-accept-all').addEventListener('click', function () {
 			uno('.uno:AcceptAllTrackedChanges');
+			allowPanelRender();
 			scheduleRefresh(600);
 		});
 		document.getElementById('gx-reject-all').addEventListener('click', function () {
 			uno('.uno:RejectAllTrackedChanges');
+			allowPanelRender();
 			scheduleRefresh(600);
 		});
 		document.getElementById('gx-prev').addEventListener('click', function () {
@@ -947,10 +998,15 @@
 		if (!panelEl) return;
 		panelEl.classList.remove('gx-hidden');
 		if (fabEl) fabEl.classList.remove('show');
-		requestRedlines();
-		refreshCache();
-		requestStructured();
 		renderPanel();
+		hookSocket();
+		if (!cache.length) {
+			allowPanelRender();
+			getChangesNow();
+		} else {
+			// Sync in background — do not rebuild the open list (no flicker).
+			requestRedlines({ force: true });
+		}
 	}
 	window.gramxOpenChanges = openChangesPanel;
 
@@ -966,9 +1022,49 @@
 		badge.classList.toggle('gx-has', cache.length > 0);
 	}
 
+	function panelIsOpen() {
+		return !!panelEl && !panelEl.classList.contains('gx-hidden');
+	}
+
+	/** Call before any render that the user asked for (open, refresh, accept). */
+	function allowPanelRender() {
+		panelRenderAllowedUntil = Date.now() + USER_ACTION_RENDER_WINDOW_MS;
+	}
+
+	function panelRenderAllowed() {
+		return !panelIsOpen() || Date.now() < panelRenderAllowedUntil;
+	}
+
+	/** Update the counts only, and offer the new data behind the refresh button. */
+	function markPanelStale() {
+		panelUpdatePending = true;
+		syncFabBadge();
+		renderSummary();
+		var count = document.getElementById('gx-count');
+		if (count) {
+			count.textContent = String(cache.length);
+			count.title = 'source: ' + cacheSource;
+		}
+		var btn = document.getElementById('gx-get-changes');
+		if (btn) {
+			btn.classList.add('gx-stale');
+			btn.title = 'Document changed — click to reload the list';
+		}
+	}
+
+	function clearPanelStale() {
+		panelUpdatePending = false;
+		var btn = document.getElementById('gx-get-changes');
+		if (btn) {
+			btn.classList.remove('gx-stale');
+			btn.title = 'Refresh changes';
+		}
+	}
+
 	/** Bulk accept/reject every change of one author (descending index so
 	 *  earlier indices stay valid while the engine removes rows). */
 	function bulkByAuthor(author, reject) {
+		allowPanelRender();
 		var ids = [];
 		for (var i = 0; i < cache.length; i++)
 			if (cache[i].author === author) ids.push(parseInt(cache[i].id, 10));
@@ -1117,6 +1213,14 @@
 		var body = document.getElementById('gx-body');
 		var count = document.getElementById('gx-count');
 		if (!body || !count) return;
+		clearPanelStale();
+		// Rebuilding innerHTML drops scroll offset and expanded cards; restore both.
+		var keepScroll = body.scrollTop;
+		var expandedIds = {};
+		var wasExpanded = body.querySelectorAll('.gx-card.gx-expanded');
+		for (var x = 0; x < wasExpanded.length; x++) {
+			expandedIds[wasExpanded[x].getAttribute('data-id')] = true;
+		}
 		count.textContent = String(cache.length);
 		count.title = 'source: ' + cacheSource;
 		syncFabBadge();
@@ -1183,8 +1287,12 @@
 		}
 		body.innerHTML = html;
 		bindOutsideCollapse();
+		bindPanelCardActions(body);
 		var cards = body.querySelectorAll('.gx-card');
 		for (var j = 0; j < cards.length; j++) {
+			if (expandedIds[cards[j].getAttribute('data-id')]) {
+				cards[j].classList.add('gx-expanded');
+			}
 			cards[j].addEventListener('click', onCardClick);
 			(function (card) {
 				requestAnimationFrame(function () {
@@ -1216,17 +1324,30 @@
 				);
 			});
 		}
+		if (keepScroll) body.scrollTop = keepScroll;
+	}
+
+	function bindPanelCardActions(body) {
+		if (!body) return;
+		var btns = body.querySelectorAll('.gx-card .gx-mini[data-act]');
+		for (var b = 0; b < btns.length; b++) {
+			btns[b].addEventListener('click', function (ev) {
+				ev.preventDefault();
+				ev.stopPropagation();
+				var card = ev.currentTarget.closest('.gx-card');
+				if (!card) return;
+				acceptById(
+					card.getAttribute('data-id'),
+					ev.currentTarget.getAttribute('data-act') === 'reject',
+				);
+			});
+		}
 	}
 
 	function onCardClick(ev) {
 		var card = ev.currentTarget;
 		var id = card.getAttribute('data-id');
-		var btn = ev.target.closest('.gx-mini');
-		if (btn) {
-			acceptById(id, btn.getAttribute('data-act') === 'reject');
-			ev.stopPropagation();
-			return;
-		}
+		if (ev.target.closest('.gx-mini[data-act]')) return;
 		var seeMore = ev.target.closest('.gx-see-more');
 		if (seeMore) {
 			ev.stopPropagation();
@@ -1244,25 +1365,56 @@
 
 	function setSeeMoreLabel(card, expanded) {
 		var btn = card.querySelector('.gx-see-more');
-		if (btn) btn.textContent = expanded ? 'See less' : 'See more';
+		var label = expanded ? 'See less' : 'See more';
+		if (btn && btn.textContent !== label) btn.textContent = label;
+	}
+
+	function getCommentListSection() {
+		try {
+			var a = getApp();
+			if (!a || !a.sectionContainer) return null;
+			var name =
+				(a.CSections && a.CSections.CommentList && a.CSections.CommentList.name) ||
+				'comment list';
+			return a.sectionContainer.getSectionWithName(name) || null;
+		} catch (e) {
+			return null;
+		}
+	}
+
+	/**
+	 * The comment column positions each card from getCommentHeight(), so any
+	 * height we change afterwards leaves stale coordinates — the cards then
+	 * jumped on the next native layout (hover, scroll, select). Re-layout
+	 * immediately instead, and only when a height actually changed.
+	 */
+	function relayoutComments() {
+		if (relayoutTimer) return;
+		relayoutTimer = setTimeout(function () {
+			relayoutTimer = null;
+			var section = getCommentListSection();
+			if (!section) return;
+			try {
+				if (typeof section.layout === 'function') section.layout();
+				else if (typeof section.update === 'function') section.update();
+			} catch (e) {
+				dbg('relayoutComments failed', e);
+			}
+		}, 0);
 	}
 
 	/** Collabora moves selected margin cards left via annotation-active.
 	 *  Outside-click must call CommentList.unselect() — removing our CSS alone
 	 *  is not enough (scroll already triggers layout/unselect). */
 	function unselectCollaboraAnnotation() {
-		try {
-			var a = getApp();
-			var section =
-				a && a.sectionContainer && a.CSections
-					? a.sectionContainer.getSectionWithName(a.CSections.CommentList.name)
-					: null;
-			if (section && typeof section.unselect === 'function') {
+		var section = getCommentListSection();
+		if (section && typeof section.unselect === 'function') {
+			try {
 				section.unselect();
 				return;
+			} catch (e) {
+				/* fall through */
 			}
-		} catch (e) {
-			/* fall through */
 		}
 		var actives = document.querySelectorAll(
 			'.cool-annotation.annotation-active',
@@ -1279,11 +1431,14 @@
 		for (var i = 0; i < all.length; i++) {
 			if (all[i] === card) continue;
 			all[i].classList.remove('gx-expanded');
+			all[i].removeAttribute('data-gx-seemore-sig');
 			setSeeMoreLabel(all[i], false);
 		}
 		if (!card) return;
 		card.classList.add('gx-expanded');
+		card.removeAttribute('data-gx-seemore-sig');
 		setSeeMoreLabel(card, true);
+		relayoutComments();
 	}
 
 	function collapseExpandedCards() {
@@ -1292,17 +1447,21 @@
 		);
 		for (var i = 0; i < all.length; i++) {
 			all[i].classList.remove('gx-expanded');
+			all[i].removeAttribute('data-gx-seemore-sig');
 			setSeeMoreLabel(all[i], false);
 		}
 		unselectCollaboraAnnotation();
+		if (all.length) relayoutComments();
 	}
 
 	function toggleCardExpanded(card) {
 		if (!card) return;
 		if (card.classList.contains('gx-expanded')) {
 			card.classList.remove('gx-expanded');
+			card.removeAttribute('data-gx-seemore-sig');
 			setSeeMoreLabel(card, false);
 			unselectCollaboraAnnotation();
+			relayoutComments();
 		} else {
 			expandOnlyCard(card);
 		}
@@ -1347,6 +1506,7 @@
 					for (var i = 0; i < expanded.length; i++) {
 						if (!expanded[i].classList.contains('annotation-active')) {
 							expanded[i].classList.remove('gx-expanded');
+							expanded[i].removeAttribute('data-gx-seemore-sig');
 							setSeeMoreLabel(expanded[i], false);
 						}
 					}
@@ -1762,20 +1922,25 @@
 			imgTd.classList.add('gx-no-stock-avatar');
 			var stockImgs = imgTd.querySelectorAll('img');
 			for (var si = 0; si < stockImgs.length; si++) {
-				stockImgs[si].style.display = 'none';
-				stockImgs[si].setAttribute('aria-hidden', 'true');
+				if (stockImgs[si].style.display !== 'none') {
+					stockImgs[si].style.display = 'none';
+					stockImgs[si].setAttribute('aria-hidden', 'true');
+				}
 			}
 			var av = imgTd.querySelector('.gx-avatar');
 			if (!av) {
 				av = document.createElement('span');
 				av.className = 'gx-avatar gx-avatar-lg gx-avatar-mock';
 				imgTd.appendChild(av);
-			} else {
+			} else if (av.className !== 'gx-avatar gx-avatar-lg gx-avatar-mock') {
 				av.className = 'gx-avatar gx-avatar-lg gx-avatar-mock';
 			}
-			av.textContent = authorAvatarLetter(name);
-			av.setAttribute('aria-hidden', 'true');
-			av.style.cssText =
+			var letter = authorAvatarLetter(name);
+			if (av.textContent !== letter) av.textContent = letter;
+			if (av.getAttribute('aria-hidden') !== 'true') {
+				av.setAttribute('aria-hidden', 'true');
+			}
+			var avatarCss =
 				'display:inline-flex!important;align-items:center;justify-content:center;' +
 				'visibility:visible!important;opacity:1!important;' +
 				'width:26px;height:26px;min-width:26px;min-height:26px;' +
@@ -1784,11 +1949,15 @@
 				'color:#fff!important;-webkit-text-fill-color:#fff!important;' +
 				'font-size:12px!important;font-weight:700!important;line-height:1;' +
 				'text-transform:lowercase;';
+			if (av.getAttribute('data-gx-css') !== '1') {
+				av.style.cssText = avatarCss;
+				av.setAttribute('data-gx-css', '1');
+			}
 		}
 
 		if (authorTd) {
 			var authorEl = authorTd.querySelector('.cool-annotation-content-author');
-			if (authorEl) {
+			if (authorEl && authorEl.textContent !== name) {
 				authorEl.textContent = name;
 				authorEl.setAttribute('title', name);
 			}
@@ -1805,7 +1974,7 @@
 				dateEl.className = 'gx-meta-date';
 				authorTd.appendChild(dateEl);
 			}
-			if (pretty) {
+			if (pretty && dateEl.textContent !== pretty) {
 				dateEl.setAttribute('data-raw', raw);
 				dateEl.textContent = pretty;
 			}
@@ -2314,8 +2483,44 @@
 		}
 	}
 
+	function bindMarginRedlineActions(card, id) {
+		if (!card) return;
+		var norm = normalizeRedlineIndex(id);
+		if (isNaN(norm)) return;
+		var boundKey = String(norm);
+		if (card.getAttribute('data-gx-ar-bound') === boundKey) return;
+		card.setAttribute('data-gx-ar-bound', boundKey);
+		var acceptBtn = card.querySelector('.cool-redline-accept-button');
+		var rejectBtn = card.querySelector('.cool-redline-reject-button');
+		if (acceptBtn && !acceptBtn.getAttribute('data-gx-ar-bound')) {
+			acceptBtn.setAttribute('data-gx-ar-bound', '1');
+			acceptBtn.addEventListener(
+				'click',
+				function (ev) {
+					ev.preventDefault();
+					ev.stopImmediatePropagation();
+					acceptById(norm, false);
+				},
+				true,
+			);
+		}
+		if (rejectBtn && !rejectBtn.getAttribute('data-gx-ar-bound')) {
+			rejectBtn.setAttribute('data-gx-ar-bound', '1');
+			rejectBtn.addEventListener(
+				'click',
+				function (ev) {
+					ev.preventDefault();
+					ev.stopImmediatePropagation();
+					acceptById(norm, true);
+				},
+				true,
+			);
+		}
+	}
+
 	function decorateChangeCards() {
 		if (!isCustomBrandingEnabled()) return;
+		selfMutationUntil = Date.now() + 150;
 		decorateCommentCards();
 		bindOutsideCollapse();
 		var cards = document.querySelectorAll(
@@ -2334,6 +2539,7 @@
 			var name =
 				(c && c.author) || (authorEl ? authorEl.textContent : '') || '?';
 			ensureCardChrome(card, name, c && c.dateTime);
+			bindMarginRedlineActions(card, c ? c.id : id);
 
 			// colored change text — refresh when full extract text arrives
 			if (c) {
@@ -2347,6 +2553,8 @@
 					if (!existing || prevSig !== nextSig) {
 						content.innerHTML = html;
 						content.setAttribute('data-gx-text-sig', nextSig);
+						card.removeAttribute('data-gx-seemore-sig');
+						relayoutComments();
 					}
 					if (isMidTruncated(changeTextOf(c)) || isMidTruncated(c.description)) {
 						requestStructured();
@@ -2398,23 +2606,26 @@
 			});
 		}
 
-		function updateSeeMoreVisibility() {
-			var expanded = card.classList.contains('gx-expanded');
-			// Measure overflow only while collapsed (max-height applied).
-			var needs = false;
-			if (expanded) {
-				needs = true;
-			} else {
-				needs = content.scrollHeight > content.clientHeight + 4;
-			}
-			if (needs) btn.classList.remove('gx-see-more-hidden');
-			else btn.classList.add('gx-see-more-hidden');
-			setSeeMoreLabel(card, expanded);
-		}
+		// Re-measuring on every decoration pass toggled the button, which changed
+		// the card height behind Collabora's layout. Measure once per content
+		// state, and tell the comment column when the height really moved.
+		var expanded = card.classList.contains('gx-expanded');
+		var sig =
+			(expanded ? 'e|' : 'c|') +
+			(content.getAttribute('data-gx-text-sig') || content.textContent || '').length;
+		if (card.getAttribute('data-gx-seemore-sig') === sig) return;
+		// A hidden card measures 0 — leave the signature unset so it is measured
+		// again once Collabora shows it.
+		if (!content.clientHeight) return;
+		card.setAttribute('data-gx-seemore-sig', sig);
 
-		requestAnimationFrame(function () {
-			requestAnimationFrame(updateSeeMoreVisibility);
-		});
+		var needs = expanded || content.scrollHeight > content.clientHeight + 4;
+		var wasHidden = btn.classList.contains('gx-see-more-hidden');
+		if (needs === wasHidden) {
+			btn.classList.toggle('gx-see-more-hidden', !needs);
+			relayoutComments();
+		}
+		setSeeMoreLabel(card, expanded);
 	}
 
 	/* ---------------- socket hook ---------------- */
@@ -2718,6 +2929,53 @@
 	var zoomKillTimer = null;
 	var sidebarOpenedOnce = false;
 
+	function disableFeedbackPrefs() {
+		try {
+			var prefs =
+				(window.L && window.L.prefs) ||
+				window.prefs ||
+				(window.app && window.app.prefs);
+			if (prefs && typeof prefs.set === 'function') {
+				prefs.set('WSDFeedbackEnabled', false);
+				if (typeof prefs.remove === 'function')
+					prefs.remove('WSDFeedbackCount');
+			}
+		} catch (e) {
+			/* ignore */
+		}
+	}
+
+	function dismissFeedback() {
+		try {
+			disableFeedbackPrefs();
+			var wraps = document.querySelectorAll(
+				'#iframe-feedback, .iframe-feedback, [id="iframe-feedback"]',
+			);
+			for (var j = 0; j < wraps.length; j++)
+				wraps[j].style.setProperty('display', 'none', 'important');
+			var never = document.getElementById('feedback-never');
+			if (never) {
+				try {
+					never.click();
+				} catch (e1) {
+					/* ignore */
+				}
+			}
+			var closes = document.querySelectorAll(
+				'#iframe-feedback .close-button, #iframe-feedback .ui-dialog-titlebar-close, [id="iframe-feedback"] .close-button',
+			);
+			for (var i = 0; i < closes.length; i++) {
+				try {
+					closes[i].click();
+				} catch (e2) {
+					/* ignore */
+				}
+			}
+		} catch (e3) {
+			/* ignore */
+		}
+	}
+
 	function dismissWelcome() {
 		try {
 			var wraps = document.querySelectorAll(
@@ -2738,6 +2996,11 @@
 		} catch (e2) {
 			/* ignore */
 		}
+	}
+
+	function dismissNags() {
+		dismissWelcome();
+		dismissFeedback();
 	}
 
 	function isZoomDialog(el) {
@@ -2860,14 +3123,14 @@
 
 	function scheduleZoom100() {
 		startZoomDialogKiller();
-		dismissWelcome();
+		dismissNags();
 
 		var fired = false;
 		function once() {
 			if (fired) return;
 			fired = true;
 			ensureZoom100();
-			dismissWelcome();
+			dismissNags();
 			killZoomDialog();
 		}
 		setTimeout(once, 1200);
@@ -2961,6 +3224,8 @@
 				return;
 			}
 			ensureBrandingToggle();
+			disableFeedbackPrefs();
+			dismissNags();
 			applyBrandingMode(getBrandingMode(), { skipBootWork: true });
 
 			if (isCustomBrandingEnabled()) {
@@ -3016,12 +3281,16 @@
 						ensureContextualAiButton();
 						injectDomAiIntoContextToolbar();
 						killZoomDialog();
+						dismissNags();
 					} catch (e) {
 						console.warn('[gramx-poc] tick', e);
 					}
 				}, 5000);
 				var mo = new MutationObserver(function () {
 					if (!isCustomBrandingEnabled()) return;
+					// Skip the echo of our own decoration writes; the periodic
+					// tick still catches anything genuinely new.
+					if (Date.now() < selfMutationUntil) return;
 					if (decorateTimer) clearTimeout(decorateTimer);
 					decorateTimer = setTimeout(function () {
 						decorateTimer = null;
@@ -3034,6 +3303,7 @@
 						ensureSidebarToggle();
 						injectDomAiIntoContextToolbar();
 						killZoomDialog();
+						dismissNags();
 					}, 400);
 				});
 				mo.observe(document.body, { childList: true, subtree: true });

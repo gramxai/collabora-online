@@ -6,7 +6,7 @@ Synced from `collabra-with-ai-updateUI` onto the `dev` branch of
 This folder is the source of truth for:
 
 - **Custom Collabora CODE image** — branding, track-changes UI, AI assistant overlays (`branding/`, `Dockerfile`)
-- **WOPI hosts with AI** — Node (`wopi-demo/`) and Go (`wopi-demo-go/`, preferred for deploy)
+- **Go WOPI host with AI** — `wopi-demo-go/`
 - **Local + cloud compose** — `docker-compose.yml`, `docker-compose.deploy.yml`
 
 ## Build Collabora image
@@ -24,20 +24,10 @@ docker build -f gramx/Dockerfile -t gramx-collabora:dev gramx
 
 ## Run full local stack (AI + track changes)
 
-Node WOPI (default):
-
 ```bash
 cd gramx
 docker compose up -d --build
 # UI: http://localhost:4210
-```
-
-Go WOPI (AI proxy + performance path):
-
-```bash
-cd gramx
-docker compose --profile go up -d --build collabora wopi-demo-go
-# UI: http://localhost:4220
 ```
 
 Optional AI provider (OpenAI-compatible):
@@ -63,4 +53,4 @@ See `.env.example` for required public URLs and AI keys.
 
 - Collabora must run with `per_document.redlining_as_comments=true` (already in compose) or track-changes extraction returns empty.
 - Before cloud deploy, set `brandProductURL` in `branding/branding.js` to your docs host and rebuild Collabora.
-- Active Collabora engine development remains on Gerrit; this fork packages GramX UI/AI overlays + WOPI demo hosts.
+- Active Collabora engine development remains on Gerrit; this fork packages GramX UI/AI overlays + WOPI demo host.

@@ -1,5 +1,5 @@
 # Cloud / staging compose — uses prebuilt ECR images (no local build).
-# Local development still uses docker-compose.yml + --profile go.
+# Local development still uses docker-compose.yml.
 #
 # Usage:
 #   cp .env.example .env.deploy
@@ -30,6 +30,7 @@ services:
         --o:user_interface.use_integration_theme=true
         --o:user_interface.mode=compact
         --o:welcome.enable=false
+        --o:home_mode.enable=true
         --o:per_document.redlining_as_comments=true
     cap_add:
       - MKNOD

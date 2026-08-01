@@ -15,8 +15,8 @@ RUN apk add --no-cache ca-certificates \
 
 WORKDIR /app
 COPY --from=build /out/wopi-demo-go /usr/local/bin/wopi-demo-go
-COPY --chown=app:app wopi-demo/public/ ./public/
-COPY --chown=app:app wopi-demo/samples/ ./samples/
+COPY --chown=app:app wopi-demo-go/public/ ./public/
+COPY --chown=app:app wopi-demo-go/samples/ ./samples/
 
 USER app
 ENV PORT=3200 \

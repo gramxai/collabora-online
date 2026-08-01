@@ -4557,3 +4557,64 @@ button.unobutton.selected {
 /* ══════════════════════════════════════════════════════════════════
    v69 — no mid-cut text; See more only when content overflows
    ══════════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════════
+   v70 — drawer no longer auto-rebuilds; refresh button flags new data
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════════
+   v71 — margin comment cards hold still
+   Stock cool.css uses `.cool-annotation { transition: left .25s }` and
+   animates transform on the active card, so every re-layout, selection or
+   hover slid the cards across the margin. Position changes are instant now.
+   ══════════════════════════════════════════════════════════════════ */
+
+.cool-annotation,
+.cool-annotation.gx-redline-card,
+.cool-annotation.gx-comment-card,
+.cool-annotation.annotation-pop-up.annotation-active {
+  transition: none !important;
+  will-change: auto !important;
+}
+
+#gramx-changes-root .gx-header .gx-refresh-btn.gx-stale,
+#gramx-changes-root .gx-header #gx-get-changes.gx-stale {
+  position: relative !important;
+  background: #dbeafe !important;
+  color: #1d4ed8 !important;
+}
+
+#gramx-changes-root .gx-header .gx-refresh-btn.gx-stale::after,
+#gramx-changes-root .gx-header #gx-get-changes.gx-stale::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 5px !important;
+  right: 5px !important;
+  width: 7px !important;
+  height: 7px !important;
+  border-radius: 50% !important;
+  background: #2563eb !important;
+  box-shadow: 0 0 0 2px #fff !important;
+}
+
+#gramx-changes-root .gx-mini {
+  pointer-events: auto !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+.cool-annotation .cool-redline-accept-button,
+.cool-annotation .cool-redline-reject-button {
+  pointer-events: auto !important;
+  position: relative !important;
+  z-index: 3 !important;
+}
+#iframe-feedback,
+.iframe-feedback,
+.jsdialog-container:has(#feedback-never),
+.jsdialog-container:has(#feedback-later),
+.jsdialog-container:has(#feedback-submit) {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
