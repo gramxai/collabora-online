@@ -19,7 +19,7 @@
 > docker build -f gramx/Dockerfile -t gramx-collabora:dev gramx
 > ```
 >
-> See [`gramx/README.md`](./gramx/README.md).
+> See [`gramx/README.md`](./gramx/README.md) and [`gramx/docs/DEVELOPER.md`](./gramx/docs/DEVELOPER.md).
 
 > [!IMPORTANT]
 > **About this repository.** Active development of Collabora Online has moved to our

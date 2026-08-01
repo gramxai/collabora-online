@@ -1,0 +1,53 @@
+# macOS
+.DS_Store
+**/.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Secrets — never commit keys or deploy env with real values
+.env
+.env.*
+!.env.example
+gramx/.env
+gramx/.env.*
+!gramx/.env.example
+
+# Node (if added for scripts/tools)
+node_modules/
+**/node_modules/
+
+# Go build output
+gramx/wopi-demo-go/wopi-demo-go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Local test / load artifacts
+gramx/test-docs/_load-reports/
+**/*_load-reports*
+*.zip
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editor / IDE (local only)
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Docker local overrides (optional per-developer)
+docker-compose.override.yml
+docker-compose.*.local.yml
+
+# Vendor / deps checkouts (upstream Collabora build)
+vendor/
