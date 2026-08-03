@@ -4,7 +4,7 @@
 # WITHOUT a query string — pre-bake cache-busted tags so FileServer won't
 # inject uncached branding links.
 set -eu
-BUST='gx=poc70'
+BUST='gx=poc71'
 CSS_TAG="<link rel=\"stylesheet\" href=\"%SERVICE_ROOT%/browser/%VERSION%/branding.css?${BUST}\">"
 JS_TAG="<script src=\"%SERVICE_ROOT%/browser/%VERSION%/branding.js?${BUST}\"></script>"
 find /usr/share/coolwsd/browser /opt/cool/share/browser -name cool.html 2>/dev/null | while read -r html; do

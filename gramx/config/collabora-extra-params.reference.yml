@@ -1,0 +1,289 @@
+# Collabora coolwsd runtime overrides (reference catalog)
+# =============================================================================
+# Passed to the container as the `extra_params` environment variable.
+# Each active line must use:  --o:section.key=value
+# Array keys use index:       --o:net.post_allow.host[0]=example.com
+#
+# DO NOT paste YAML `#` comments into extra_params — coolwsd will reject them.
+# Copy uncommented lines from the OPTIONAL sections below into your compose file
+# `extra_params: >-` block, then recreate the collabora container.
+#
+# Used by:
+#   - docker-compose.yml          (local POC build)
+#   - docker-compose.deploy.yml   (ECR standalone staging/prod)
+#   - docker-compose.ecr-test.yml (ECR smoke test)
+#   - gramx-graphql-api/docker-compose.coedit*.yml (Co-Edit — mirror these there)
+#
+# Docs: https://sdk.collaboraonline.com/docs/installation/Configuration.html
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# ACTIVE DEFAULTS (GramX — keep these enabled unless you know why not to)
+# -----------------------------------------------------------------------------
+
+active_defaults:
+  # --- SSL / reverse proxy (TLS terminates at ALB/nginx; container speaks HTTP) ---
+  - param: --o:ssl.enable=false
+    desc: Disable HTTPS inside the container. Use with ALB/nginx TLS in front.
+
+  - param: --o:ssl.termination=false          # local POC / direct port access
+    desc: Set false when browser hits Collabora port directly (no proxy).
+    note: Use true in docker-compose.deploy.yml when ALB terminates TLS.
+
+  - param: --o:ssl.termination=true           # deploy / Co-Edit prod
+    desc: Set true when a reverse proxy terminates TLS and forwards HTTP to :9980.
+
+  - param: --o:ssl.ssl_verification=false
+    desc: Skip SSL cert verification for outbound WOPI/storage calls (dev/self-signed).
+    prod: Prefer true + proper CA when WOPI host uses valid TLS.
+
+  # --- WOPI / integration host allowlists (must match aliasgroup1 + WOPI URLs) ---
+  - param: --o:net.post_allow.host[0]=.*
+    desc: Allow POST from any host (dev only). Tighten to your app/docs hostname regex in prod.
+    prod_example: --o:net.post_allow.host[0]=app\\.example\\.com
+
+  - param: --o:storage.wopi.host[0]=.*
+    desc: Allow WOPI CheckFileInfo from any host (dev). Restrict to ocis-collaboration / wopi-go in prod.
+    prod_example: --o:storage.wopi.host[0]=ocis-collaboration|wopi-go
+
+  # --- UI (GramX branding targets integration theme + compact toolbar) ---
+  - param: --o:user_interface.use_integration_theme=true
+    desc: Use integrator theme (matches GramX branding.css / iframe embed).
+
+  - param: --o:user_interface.mode=compact
+    desc: Compact notebookbar. Alternatives default|tabbed.
+
+  - param: --o:user_interface.statusbar_save_indicator=true
+    desc: Show save indicator in status bar (optional; default true in coolwsd).
+
+  # --- Popups / CODE limits ---
+  - param: --o:welcome.enable=false
+    desc: Hide Collabora first-run welcome screen. GramX branding.js also dismisses nags.
+
+  - param: --o:home_mode.enable=false
+    desc: >-
+      RECOMMENDED for staging/prod. When true, hides welcome/feedback BUT caps usage at
+      10 concurrent documents / 20 connections and shows the "unsupported version" popup.
+      When false, no CODE concurrency cap (welcome/feedback controlled via welcome.enable).
+
+  # --- GramX track-changes (REQUIRED — do not disable) ---
+  - param: --o:per_document.redlining_as_comments=true
+    desc: >-
+      REQUIRED for GramX tracked-changes panel. If false, coolwsd sets DISABLE_REDLINE=1 and
+      AcceptTrackedChanges returns empty redlines[].
+
+# -----------------------------------------------------------------------------
+# OPTIONAL — SSL / proxy / discovery
+# -----------------------------------------------------------------------------
+
+optional_ssl_proxy:
+  - param: --o:server_name=collabora.example.com:443
+    desc: Public hostname:port when coolwsd cannot infer it from requests (behind ALB/proxy).
+
+  - param: --o:hexify_embedded_urls=true
+    desc: Encode embedded URLs (helps Azure / some proxies that decode paths).
+
+  - param: --o:ssl.as_scheme=true
+    desc: Derive SSL for storage from WOPI URI scheme (usually leave default).
+
+  - param: --o:ssl.termination=true
+    desc: Already in deploy defaults — proxy terminates TLS, container uses HTTP.
+
+optional_network:
+  - param: --o:net.connection_timeout_secs=60
+    desc: Timeout (seconds) for outbound connections (WOPI CheckFileInfo, storage). Default 30.
+
+  - param: --o:net.lok_allow.host[0]=.*
+    desc: Hosts allowed as external data sources in cells (=WEBSERVICE, InsertGraphic, etc.).
+
+# -----------------------------------------------------------------------------
+# OPTIONAL — UI / UX
+# -----------------------------------------------------------------------------
+
+optional_ui:
+  - param: --o:user_interface.mode=tabbed
+    desc: Classic tabbed toolbar instead of compact notebookbar.
+
+  - param: --o:user_interface.mode=default
+    desc: Let coolwsd pick compact vs tabbed from ui_defaults.
+
+  - param: --o:user_interface.use_integration_theme=false
+    desc: Revert to stock Collabora chrome (for A/B vs GramX branding).
+
+  - param: --o:accessibility.enable=true
+    desc: Enable accessibility support in the editor (matches branding.js enableAccessibility).
+
+  - param: --o:allow_update_popup=false
+    desc: Disable "new version available" popup in the editor.
+
+  - param: --o:fetch_update_check=0
+    desc: Stop periodic phone-home for version check (hours; 0 = disable).
+
+# -----------------------------------------------------------------------------
+# OPTIONAL — Performance / capacity (tune with mem_limit / instance size)
+# -----------------------------------------------------------------------------
+
+optional_performance:
+  - param: --o:memproportion=80.0
+    desc: Max % of container memory all COOL processes may use before idle doc cleanup.
+
+  - param: --o:num_prespawn_children=4
+    desc: LibreOffice kit processes to keep warm (faster first open, more RAM). Default 4.
+
+  - param: --o:per_document.max_concurrency=4
+    desc: Worker threads per open document.
+
+  - param: --o:per_document.idle_timeout_secs=3600
+    desc: Unload idle document from memory after N seconds (default 1 hour).
+
+  - param: --o:per_document.idlesave_duration_secs=30
+    desc: Save modified doc after N seconds idle (0 = disable).
+
+  - param: --o:per_document.autosave_duration_secs=300
+    desc: Autosave interval while editing (0 = disable). Default 5 minutes.
+
+  - param: --o:per_document.always_save_on_exit=true
+    desc: Force save+upload when last editor closes (safer for WOPI storage).
+
+  - param: --o:per_document.limit_load_secs=100
+    desc: Max seconds to wait for document load (0 = unlimited).
+
+  - param: --o:per_document.limit_virt_mem_mb=0
+    desc: Per-document memory cap in MB (0 = unlimited).
+
+  - param: --o:storage.wopi.max_file_size=104857600
+    desc: Max WOPI file size in bytes (100 MB example). 0 = unlimited.
+
+  - param: --o:max_idle_subforkits=5
+    desc: Idle sub-forkits to keep alive for faster subsequent opens.
+
+# -----------------------------------------------------------------------------
+# OPTIONAL — Logging / debug
+# -----------------------------------------------------------------------------
+
+optional_logging:
+  - param: --o:logging.level=information
+    desc: Server log verbosity warning|information|debug|trace (noisy).
+
+  - param: --o:logging.level=debug
+    desc: Verbose — use briefly when diagnosing WOPI/WebSocket issues.
+
+  - param: --o:logging.level_startup=trace
+    desc: Verbose logs during startup only (default in coolwsd.xml).
+
+  - param: --o:logging.docstats=true
+    desc: Log document handling stats.
+
+  - param: --o:browser_logging=true
+    desc: Forward JS console errors to coolwsd log + browser devtools.
+
+  - param: --o:logging.disabled_areas=
+    desc: Clear disabled log areas for full trace (very noisy).
+
+# -----------------------------------------------------------------------------
+# OPTIONAL — Server-side AI (Collabora built-in; separate from GramX wopi-go AI proxy)
+# -----------------------------------------------------------------------------
+
+optional_ai:
+  - param: --o:ai.enabled=true
+    desc: Enable Collabora server-wide AI (OpenAI-compatible /v1/chat/completions).
+
+  - param: --o:ai.api_url=https://api.openai.com
+    desc: AI provider base URL (or http://host.docker.internal:11434 for Ollama).
+
+  - param: --o:ai.api_key=sk-...
+    desc: API key — prefer Docker secrets / env substitution, never commit.
+
+  - param: --o:ai.model=gpt-4o
+    desc: Model with tool/function calling for in-document AI actions.
+
+# -----------------------------------------------------------------------------
+# OPTIONAL — Spell / translation
+# -----------------------------------------------------------------------------
+
+optional_writing_aids:
+  - param: --o:languagetool.enabled=true
+    desc: Remote LanguageTool spell/grammar checker.
+
+  - param: --o:languagetool.base_url=https://api.languagetool.org
+    desc: LanguageTool API endpoint.
+
+  - param: --o:deepl.enabled=true
+    desc: Show DeepL translate in UI (requires deepl.api_url + auth_key).
+
+  - param: --o:allowed_languages=en_GB en_US
+    desc: Restrict spell-check languages (space-separated) — fewer = faster startup.
+
+# -----------------------------------------------------------------------------
+# OPTIONAL — Security (enable deliberately in prod)
+# -----------------------------------------------------------------------------
+
+optional_security:
+  - param: --o:ssl.ssl_verification=true
+    desc: Verify TLS certs on outbound WOPI/storage (recommended prod).
+
+  - param: --o:security.enable_macros_execution=false
+    desc: Keep false unless you explicitly need document macros.
+
+  - param: --o:security.capabilities=false
+    desc: Capability-related hardening (see coolwsd.xml security section).
+
+# -----------------------------------------------------------------------------
+# OPTIONAL — Experimental / rarely needed
+# -----------------------------------------------------------------------------
+
+optional_experimental:
+  - param: --o:experimental_features=true
+    desc: Enable experimental coolwsd features (unstable).
+
+  - param: --o:mount_jail_tree=true
+    desc: Faster kit startup via mount instead of copy (default true in image).
+
+# -----------------------------------------------------------------------------
+# ENV VARS (not extra_params — set on collabora service environment:)
+# -----------------------------------------------------------------------------
+
+environment_vars:
+  - name: aliasgroup1
+    desc: >-
+      Comma-separated browser origins allowed to embed Collabora (WOPI host, app URL,
+      collabora public URL). Must match how users reach the editor. Wrong value = blank iframe.
+
+  - name: DONT_GEN_SSL_CERT
+    value: "YES"
+    desc: Skip auto-generated SSL cert when ssl.enable=false (typical behind ALB).
+
+  - name: extra_params
+    desc: This entire override string passed to coolwsd at startup.
+
+  - name: mem_limit
+    desc: Docker memory cap (compose). Pair with memproportion and num_prespawn_children.
+
+# -----------------------------------------------------------------------------
+# QUICK RECIPES
+# -----------------------------------------------------------------------------
+
+recipes:
+  local_poc:
+    desc: docker-compose.yml — localhost WOPI demo, no CODE concurrency popup
+    enable:
+      - home_mode.enable=false
+      - welcome.enable=false
+      - per_document.redlining_as_comments=true
+      - ssl.termination=false
+
+  staging_alb:
+    desc: docker-compose.deploy.yml — TLS at ALB, ECR image
+    enable:
+      - ssl.termination=true
+      - home_mode.enable=false
+      - welcome.enable=false
+      - server_name=office.example.com:443
+      - net.post_allow.host[0]=docs\\.example\\.com
+
+  debug_wopi:
+    desc: Temporary — trace WOPI load failures
+    enable:
+      - logging.level=debug
+      - browser_logging=true
+      - net.connection_timeout_secs=60

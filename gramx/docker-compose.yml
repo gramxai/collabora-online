@@ -25,7 +25,9 @@ services:
         --o:user_interface.use_integration_theme=true
         --o:user_interface.mode=compact
         --o:welcome.enable=false
-        --o:home_mode.enable=true
+        --o:home_mode.enable=false
+        --o:allow_update_popup=false
+        --o:fetch_update_check=0
         --o:per_document.redlining_as_comments=true
     cap_add:
       - MKNOD

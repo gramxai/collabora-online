@@ -3,7 +3,7 @@
 # a browser still has Collabora's 128-day cached copy without ?gx=.
 set -euo pipefail
 MARKER='/*gramx-poc-cache-bust*/'
-BUST_FIXED='poc70'
+BUST_FIXED='poc71'
 for base in /usr/share/coolwsd/browser/dist /opt/cool/share/browser/dist; do
   gjs="${base}/global.js"
   [[ -f "$gjs" ]] || continue

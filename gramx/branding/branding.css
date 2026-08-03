@@ -69,19 +69,6 @@ button.unobutton.selected,
   font-weight: 600 !important;
 }
 
-/* Status bar — flat light bar (matches Cursor/reference; do not use accent gradient) */
-#toolbar-down {
-  background: #ffffff !important;
-  color: #3c4043 !important;
-  border-top: 1px solid #dfe1e5 !important;
-  min-height: 24px !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-#toolbar-down * {
-  color: #3c4043 !important;
-}
-
 /* Sidebar */
 #sidebar-dock-wrapper,
 .sidebar__pane-wrapper,
@@ -963,7 +950,7 @@ select.jsdialog {
 
 /* —— v9: mockup-style margin change cards —— */
 
-.cool-annotation.gx-redline-card {
+.cool-annotation[id^="comment-container-change-"] {
 	background: #ffffff !important;
 	border: 1px solid #eef0f4;
 	border-radius: 14px;
@@ -971,15 +958,15 @@ select.jsdialog {
 	padding: 10px 12px;
 	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
-.cool-annotation.gx-redline-card .cool-annotation-redline-content-wrapper,
-.cool-annotation.gx-redline-card .cool-annotation-content-wrapper {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-redline-content-wrapper,
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-content-wrapper {
 	background: transparent !important;
 	border: none !important;
 	box-shadow: none !important;
 }
 
 /* hide stock avatar image; show our colored initials circle */
-.cool-annotation.gx-redline-card .cool-annotation-img img {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-img img {
 	display: none;
 }
 .gx-avatar-lg {
@@ -994,18 +981,18 @@ select.jsdialog {
 }
 
 /* author + date typography like the mockup */
-.cool-annotation.gx-redline-card .cool-annotation-content-author {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-content-author {
 	font-weight: 700;
 	font-size: 13px;
 	color: #0f172a;
 }
-.cool-annotation.gx-redline-card .cool-annotation-date {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-date {
 	font-size: 11px;
 	color: #94a3b8;
 }
 
 /* change text */
-.cool-annotation.gx-redline-card .gx-rl-text {
+.cool-annotation[id^="comment-container-change-"] .gx-rl-text {
 	font-size: 13px;
 	line-height: 1.55;
 	color: #1e293b;
@@ -1023,7 +1010,7 @@ select.jsdialog {
 /* —— v10: comment cards + edit/reply box polish —— */
 
 /* all comment cards share the mockup card look */
-.cool-annotation.gx-comment-card {
+.cool-annotation:not([id^="comment-container-change-"]) {
 	background: #ffffff !important;
 	border: 1px solid #eef0f4;
 	border-radius: 14px;
@@ -1031,21 +1018,21 @@ select.jsdialog {
 	padding: 10px 12px;
 	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
-.cool-annotation.gx-comment-card .cool-annotation-content-wrapper {
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-content-wrapper {
 	background: transparent !important;
 	border: none !important;
 	box-shadow: none !important;
 }
-.cool-annotation.gx-comment-card .cool-annotation-content-author {
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-content-author {
 	font-weight: 700;
 	font-size: 13px;
 	color: #0f172a;
 }
-.cool-annotation.gx-comment-card .cool-annotation-date {
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-date {
 	font-size: 11px;
 	color: #94a3b8;
 }
-.cool-annotation.gx-comment-card .cool-annotation-content {
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-content {
 	font-size: 13px;
 	line-height: 1.55;
 	color: #1e293b;
@@ -1766,8 +1753,8 @@ select.jsdialog {
 
 /* —— Comment / track-change cards (second screenshot) —— */
 
-.cool-annotation.gx-redline-card,
-.cool-annotation.gx-comment-card {
+.cool-annotation[id^="comment-container-change-"],
+.cool-annotation:not([id^="comment-container-change-"]) {
   background: #ffffff !important;
   border: 1px solid #e8ebf0 !important;
   border-radius: 12px !important;
@@ -1779,9 +1766,9 @@ select.jsdialog {
   box-sizing: border-box !important;
 }
 
-.cool-annotation.gx-redline-card .cool-annotation-redline-content-wrapper,
-.cool-annotation.gx-redline-card .cool-annotation-content-wrapper,
-.cool-annotation.gx-comment-card .cool-annotation-content-wrapper {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-redline-content-wrapper,
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-content-wrapper,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-content-wrapper {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -1789,22 +1776,22 @@ select.jsdialog {
   padding: 0 !important;
 }
 
-.cool-annotation.gx-redline-card .cool-annotation-table,
-.cool-annotation.gx-comment-card .cool-annotation-table {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-table,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-table {
   width: 100% !important;
   border-collapse: collapse !important;
 }
 
 /* Avatar cell */
-.cool-annotation.gx-redline-card .cool-annotation-img,
-.cool-annotation.gx-comment-card .cool-annotation-img {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-img,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-img {
   width: 36px !important;
   vertical-align: top !important;
   padding: 0 10px 0 0 !important;
   border: none !important;
 }
-.cool-annotation.gx-redline-card .cool-annotation-img img.avatar-img,
-.cool-annotation.gx-comment-card .cool-annotation-img img.avatar-img,
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-img img.avatar-img,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-img img.avatar-img,
 .gx-no-stock-avatar img.avatar-img {
   display: none !important;
 }
@@ -1823,13 +1810,13 @@ select.jsdialog {
 }
 
 /* Author + injected date stack */
-.cool-annotation.gx-redline-card .cool-annotation-author,
-.cool-annotation.gx-comment-card .cool-annotation-author {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-author,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-author {
   vertical-align: middle !important;
   padding: 0 !important;
 }
-.cool-annotation.gx-redline-card .cool-annotation-content-author,
-.cool-annotation.gx-comment-card .cool-annotation-content-author {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-content-author,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-content-author {
   font-weight: 700 !important;
   font-size: 13.5px !important;
   color: #0f172a !important;
@@ -1837,8 +1824,8 @@ select.jsdialog {
   margin: 0 !important;
 }
 .cool-annotation .gx-meta-date,
-.cool-annotation.gx-redline-card .cool-annotation-date,
-.cool-annotation.gx-comment-card .cool-annotation-date {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-date,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-date {
   display: block !important;
   font-size: 11.5px !important;
   font-weight: 400 !important;
@@ -1847,20 +1834,19 @@ select.jsdialog {
   line-height: 1.3 !important;
 }
 
-/* Hide original footer date (we mirror it under the name) */
-.cool-annotation.gx-redline-card .cool-annotation-footer,
-.cool-annotation.gx-comment-card .cool-annotation-footer {
+/* Track-change cards only — date mirrored under author; comments keep classic footer */
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-footer {
   display: none !important;
 }
 
 /* Hide noisy caption above body when we render gx-rl-text */
-.cool-annotation.gx-redline-card .cool-annotation-caption {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-caption {
   display: none !important;
 }
 
 /* Body / diff text */
-.cool-annotation.gx-redline-card .cool-annotation-content,
-.cool-annotation.gx-comment-card .cool-annotation-content {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-content,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-content {
   margin-top: 10px !important;
   padding: 0 !important;
   font-size: 13.5px !important;
@@ -1883,8 +1869,8 @@ select.jsdialog {
 }
 
 /* Accept / reject / menu: keep room for ⋮ on the right */
-.cool-annotation.gx-redline-card .cool-annotation-menubar,
-.cool-annotation.gx-comment-card .cool-annotation-menubar {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-menubar,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-menubar {
   vertical-align: top !important;
   padding: 0 0 0 4px !important;
   width: auto !important;
@@ -1895,8 +1881,8 @@ select.jsdialog {
   visibility: visible !important;
   opacity: 1 !important;
 }
-.cool-annotation.gx-redline-card .cool-annotation-author,
-.cool-annotation.gx-comment-card .cool-annotation-author {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-author,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-author {
   width: auto !important;
   max-width: none !important;
 }
@@ -2117,11 +2103,11 @@ select.jsdialog {
 }
 
 /* —— Message/comment cards ONLY: simple initials avatars —— */
-.cool-annotation.gx-redline-card .cool-annotation-img img,
-.cool-annotation.gx-comment-card .cool-annotation-img img,
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-img img,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-img img,
 .cool-annotation .gx-no-stock-avatar img,
-.cool-annotation.gx-redline-card .cool-annotation-img img.avatar-img,
-.cool-annotation.gx-comment-card .cool-annotation-img img.avatar-img,
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-img img.avatar-img,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-img img.avatar-img,
 .cool-annotation .gx-no-stock-avatar img.avatar-img {
   display: none !important;
   visibility: hidden !important;
@@ -2262,49 +2248,7 @@ body {
   background: #f0f2f5 !important;
 }
 
-/* Bottom status bar — compact native white bar like the reference crop */
-#toolbar-down,
-#toolbar-down .ui-toolbar,
-#toolbar-down .toolbox {
-  display: flex !important;
-  align-items: center !important;
-  min-height: 24px !important;
-  height: 24px !important;
-  max-height: 24px !important;
-  margin: 0 !important;
-  padding: 0 8px !important;
-  background: #ffffff !important;
-  background-image: none !important;
-  border-top: 1px solid #dfe1e5 !important;
-  border-bottom: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  color: #3c4043 !important;
-  font-size: 11.5px !important;
-}
-
-#toolbar-down,
-#toolbar-down * {
-  color: #3c4043 !important;
-}
-
-#toolbar-down img {
-  filter: none !important;
-  opacity: 0.7 !important;
-}
-
-#toolbar-down .unotoolbutton,
-#toolbar-down .unobutton,
-#toolbar-down .menubutton,
-#toolbar-down .ui-content.unotoolbutton {
-  border-radius: 4px !important;
-  min-height: 20px !important;
-}
-
-#toolbar-down .unotoolbutton:hover,
-#toolbar-down .unobutton:hover {
-  background: rgba(60, 64, 67, 0.08) !important;
-}
+/* Bottom status bar — stock Collabora classic (no GramX overrides) */
 
 /* Sidebar toggle chip (next to Review) */
 #gx-sidebar-toggle {
@@ -2361,7 +2305,7 @@ body {
 }
 
 /* Inline Ask AI on track-change cards (host handles UI_InsertAIContent / GramX_AskAI) */
-.cool-annotation.gx-redline-card .gx-ask-ai {
+.cool-annotation[id^="comment-container-change-"] .gx-ask-ai {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -2381,7 +2325,7 @@ body {
   pointer-events: auto !important;
   z-index: 6 !important;
 }
-.cool-annotation.gx-redline-card .gx-ask-ai:hover {
+.cool-annotation[id^="comment-container-change-"] .gx-ask-ai:hover {
   background: #d2e3fc !important;
   border-color: #8ab4f8 !important;
 }
@@ -2600,67 +2544,7 @@ body {
   background: #f0f2f5 !important;
 }
 
-/* Bottom status bar — flat Cursor-like look in every browser */
-#toolbar-down,
-#toolbar-down .ui-toolbar,
-#toolbar-down .toolbox,
-#toolbar-down .root-container,
-#toolbar-down .vertical,
-#toolbar-down .horizontal {
-  display: flex !important;
-  align-items: center !important;
-  min-height: 24px !important;
-  height: 24px !important;
-  max-height: 28px !important;
-  margin: 0 !important;
-  padding: 0 8px !important;
-  background: #ffffff !important;
-  background-image: none !important;
-  border: none !important;
-  border-top: 1px solid #dfe1e5 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  outline: none !important;
-  color: #3c4043 !important;
-  font-size: 11.5px !important;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
-}
-
-#toolbar-down,
-#toolbar-down * {
-  color: #3c4043 !important;
-  text-shadow: none !important;
-}
-
-#toolbar-down img {
-  filter: none !important;
-  opacity: 0.7 !important;
-}
-
-#toolbar-down .unotoolbutton,
-#toolbar-down .unobutton,
-#toolbar-down .menubutton,
-#toolbar-down .ui-content.unotoolbutton,
-#toolbar-down .ui-combobox,
-#toolbar-down .ui-listbox,
-#toolbar-down button,
-#toolbar-down .jsdialog {
-  border-radius: 4px !important;
-  min-height: 20px !important;
-  height: auto !important;
-  box-shadow: none !important;
-  background-image: none !important;
-}
-
-#toolbar-down .unotoolbutton:hover,
-#toolbar-down .unobutton:hover,
-#toolbar-down .menubutton:hover {
-  background: rgba(60, 64, 67, 0.08) !important;
-}
-
-#toolbar-wrapper,
-#toolbar-down-wrapper,
-.toolbar-down-wrapper {
+#toolbar-wrapper {
   background: #ffffff !important;
   border-radius: 0 !important;
   box-shadow: none !important;
@@ -2672,8 +2556,8 @@ body {
 /* ══════════════════════════════════════════════════════════════════
    v46 — soft comment avatars + visible ⋮ menu
    ══════════════════════════════════════════════════════════════════ */
-.cool-annotation.gx-comment-card .cool-annotation-menubar,
-.cool-annotation.gx-redline-card .cool-annotation-menubar {
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-menubar,
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-menubar {
   display: flex !important;
   visibility: visible !important;
   opacity: 1 !important;
@@ -2701,8 +2585,8 @@ body {
 .cool-annotation .gx-avatar {
   color: inherit !important;
 }
-.cool-annotation.gx-comment-card .cool-annotation-img img,
-.cool-annotation.gx-redline-card .cool-annotation-img img {
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-img img,
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-img img {
   display: none !important;
 }
 
@@ -2833,149 +2717,6 @@ button.unobutton.selected {
 #toolbar-up .ui-combobox .ui-combobox-text {
   font-size: 13px !important;
   line-height: 1.2 !important;
-}
-
-/* —— Bottom status bar: aligned row, readable icons —— */
-#toolbar-down-wrapper,
-.toolbar-down-wrapper {
-  min-height: 32px !important;
-}
-
-#toolbar-down,
-#toolbar-down .ui-toolbar,
-#toolbar-down .toolbox,
-#toolbar-down .root-container,
-#toolbar-down .vertical,
-#toolbar-down .horizontal {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 6px !important;
-  min-height: 32px !important;
-  height: 32px !important;
-  max-height: 36px !important;
-  margin: 0 !important;
-  padding: 0 10px !important;
-  box-sizing: border-box !important;
-  background: #ffffff !important;
-  border-top: 1px solid #dfe1e5 !important;
-  font-size: 12px !important;
-  line-height: 1 !important;
-}
-
-#toolbar-down > *,
-#toolbar-down .ui-toolbar > *,
-#toolbar-down .toolbox > *,
-#toolbar-down .horizontal > *,
-#toolbar-down .root-container > * {
-  display: inline-flex !important;
-  align-items: center !important;
-  align-self: center !important;
-  margin: 0 !important;
-  vertical-align: middle !important;
-  height: 28px !important;
-  max-height: 28px !important;
-  box-sizing: border-box !important;
-}
-
-#toolbar-down .unotoolbutton,
-#toolbar-down .unobutton,
-#toolbar-down .menubutton,
-#toolbar-down .ui-content.unotoolbutton,
-#toolbar-down button {
-  width: 28px !important;
-  height: 28px !important;
-  min-width: 28px !important;
-  min-height: 28px !important;
-  padding: 0 !important;
-  margin: 0 1px !important;
-  border-radius: 6px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background-image: none !important;
-  box-shadow: none !important;
-}
-
-#toolbar-down img,
-#toolbar-down .unotoolbutton img,
-#toolbar-down .unobutton img,
-#toolbar-down .menubutton img {
-  width: 16px !important;
-  height: 16px !important;
-  max-width: 16px !important;
-  max-height: 16px !important;
-  object-fit: contain !important;
-  opacity: 0.75 !important;
-  filter: none !important;
-  display: block !important;
-}
-
-#toolbar-down .unotoolbutton:hover,
-#toolbar-down .unobutton:hover,
-#toolbar-down .menubutton:hover {
-  background: rgba(38, 99, 235, 0.1) !important;
-}
-
-#toolbar-down .unotoolbutton.selected,
-#toolbar-down .unobutton.selected,
-#toolbar-down .unotoolbutton.active {
-  background: #2663eb !important;
-  color: #fff !important;
-}
-
-#toolbar-down .unotoolbutton.selected img,
-#toolbar-down .unobutton.selected img {
-  filter: brightness(0) invert(1) !important;
-  opacity: 1 !important;
-}
-
-#toolbar-down .ui-combobox,
-#toolbar-down .ui-listbox,
-#toolbar-down .jsdialog.ui-combobox {
-  height: 26px !important;
-  min-height: 26px !important;
-  max-height: 26px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  padding: 0 6px !important;
-  border-radius: 6px !important;
-  border: 1px solid #e5e7eb !important;
-  background: #f8f9fa !important;
-  box-sizing: border-box !important;
-  font-size: 12px !important;
-  line-height: 1 !important;
-}
-
-#toolbar-down .ui-label,
-#toolbar-down label,
-#toolbar-down .ui-text {
-  display: inline-flex !important;
-  align-items: center !important;
-  height: 28px !important;
-  line-height: 1 !important;
-  font-size: 12px !important;
-  white-space: nowrap !important;
-  padding: 0 4px !important;
-  color: #3c4043 !important;
-}
-
-#toolbar-down #StatePageNumber,
-#toolbar-down #StateWordCount,
-#toolbar-down [id*="PageNumber"],
-#toolbar-down [id*="WordCount"] {
-  display: inline-flex !important;
-  align-items: center !important;
-  height: 26px !important;
-  padding: 0 8px !important;
-  border: 1px solid #e5e7eb !important;
-  border-radius: 6px !important;
-  background: #f8f9fa !important;
-  font-size: 12px !important;
-  line-height: 1 !important;
-  box-sizing: border-box !important;
 }
 
 #gx-review-record.gx-on {
@@ -3897,8 +3638,8 @@ button.unobutton.selected {
    Soft lavender-grey bubble, dark initial avatar, red/green diffs.
    ══════════════════════════════════════════════════════════════════ */
 
-.cool-annotation.gx-redline-card,
-.cool-annotation.gx-comment-card {
+.cool-annotation[id^="comment-container-change-"],
+.cool-annotation:not([id^="comment-container-change-"]) {
   background: #f0f2f7 !important;
   border: none !important;
   border-radius: 14px !important;
@@ -3909,9 +3650,9 @@ button.unobutton.selected {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
 }
 
-.cool-annotation.gx-redline-card .cool-annotation-redline-content-wrapper,
-.cool-annotation.gx-redline-card .cool-annotation-content-wrapper,
-.cool-annotation.gx-comment-card .cool-annotation-content-wrapper {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-redline-content-wrapper,
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-content-wrapper,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-content-wrapper {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -3919,8 +3660,8 @@ button.unobutton.selected {
   margin: 0 !important;
 }
 
-.cool-annotation.gx-redline-card .cool-annotation-img,
-.cool-annotation.gx-comment-card .cool-annotation-img {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-img,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-img {
   width: 34px !important;
   padding: 0 10px 0 0 !important;
   vertical-align: top !important;
@@ -3947,8 +3688,8 @@ button.unobutton.selected {
   border: none !important;
 }
 
-.cool-annotation.gx-redline-card .cool-annotation-content-author,
-.cool-annotation.gx-comment-card .cool-annotation-content-author {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-content-author,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-content-author {
   font-weight: 700 !important;
   font-size: 14px !important;
   color: #2f3542 !important;
@@ -3957,8 +3698,8 @@ button.unobutton.selected {
 }
 
 .cool-annotation .gx-meta-date,
-.cool-annotation.gx-redline-card .cool-annotation-date,
-.cool-annotation.gx-comment-card .cool-annotation-date {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-date,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-date {
   display: block !important;
   font-size: 12px !important;
   font-weight: 400 !important;
@@ -3967,8 +3708,8 @@ button.unobutton.selected {
   line-height: 1.3 !important;
 }
 
-.cool-annotation.gx-redline-card .cool-annotation-content,
-.cool-annotation.gx-comment-card .cool-annotation-content,
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-content,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-content,
 .cool-annotation .gx-rl-text {
   margin-top: 10px !important;
   padding: 0 !important;
@@ -3989,8 +3730,8 @@ button.unobutton.selected {
 }
 
 /* Keep menubar controls quiet on the soft card */
-.cool-annotation.gx-redline-card .cool-annotation-menubar,
-.cool-annotation.gx-comment-card .cool-annotation-menubar {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-menubar,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-menubar {
   opacity: 0.85 !important;
 }
 
@@ -3998,8 +3739,8 @@ button.unobutton.selected {
    v59 — white card, text-only avatar, name ellipsis, no AI chip
    ══════════════════════════════════════════════════════════════════ */
 
-.cool-annotation.gx-redline-card,
-.cool-annotation.gx-comment-card {
+.cool-annotation[id^="comment-container-change-"],
+.cool-annotation:not([id^="comment-container-change-"]) {
   background: #ffffff !important;
   border: 1px solid #e8ebf0 !important;
   border-radius: 14px !important;
@@ -4009,8 +3750,8 @@ button.unobutton.selected {
 /* Avatar = letter only, no circle / fill / ring */
 .cool-annotation .gx-avatar.gx-avatar-mock,
 .cool-annotation .gx-avatar-lg.gx-avatar-mock,
-.cool-annotation.gx-redline-card .gx-avatar,
-.cool-annotation.gx-comment-card .gx-avatar {
+.cool-annotation[id^="comment-container-change-"] .gx-avatar,
+.cool-annotation:not([id^="comment-container-change-"]) .gx-avatar {
   width: auto !important;
   height: auto !important;
   min-width: 0 !important;
@@ -4032,19 +3773,19 @@ button.unobutton.selected {
   filter: none !important;
 }
 
-.cool-annotation.gx-redline-card .cool-annotation-img,
-.cool-annotation.gx-comment-card .cool-annotation-img {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-img,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-img {
   width: 18px !important;
   padding: 0 8px 0 0 !important;
   vertical-align: top !important;
 }
 
-.cool-annotation.gx-redline-card .cool-annotation-img img,
-.cool-annotation.gx-comment-card .cool-annotation-img img,
-.cool-annotation.gx-redline-card .cool-annotation-img::before,
-.cool-annotation.gx-redline-card .cool-annotation-img::after,
-.cool-annotation.gx-comment-card .cool-annotation-img::before,
-.cool-annotation.gx-comment-card .cool-annotation-img::after {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-img img,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-img img,
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-img::before,
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-img::after,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-img::before,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-img::after {
   display: none !important;
   content: none !important;
   background: none !important;
@@ -4053,14 +3794,14 @@ button.unobutton.selected {
 }
 
 /* Truncate long usernames with … */
-.cool-annotation.gx-redline-card .cool-annotation-author,
-.cool-annotation.gx-comment-card .cool-annotation-author {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-author,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-author {
   max-width: 150px !important;
   overflow: hidden !important;
 }
 
-.cool-annotation.gx-redline-card .cool-annotation-content-author,
-.cool-annotation.gx-comment-card .cool-annotation-content-author {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-content-author,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-content-author {
   display: block !important;
   max-width: 100% !important;
   overflow: hidden !important;
@@ -4070,8 +3811,8 @@ button.unobutton.selected {
 
 /* Remove Ask AI badge from margin cards */
 .cool-annotation .gx-ask-ai,
-.cool-annotation.gx-redline-card .gx-ask-ai,
-.cool-annotation.gx-comment-card .gx-ask-ai {
+.cool-annotation[id^="comment-container-change-"] .gx-ask-ai,
+.cool-annotation:not([id^="comment-container-change-"]) .gx-ask-ai {
   display: none !important;
   visibility: hidden !important;
   width: 0 !important;
@@ -4087,16 +3828,16 @@ button.unobutton.selected {
    v60 — visible text avatar, shorter card, delete red #cb0e47
    ══════════════════════════════════════════════════════════════════ */
 
-.cool-annotation.gx-redline-card,
-.cool-annotation.gx-comment-card {
+.cool-annotation[id^="comment-container-change-"],
+.cool-annotation:not([id^="comment-container-change-"]) {
   background: #ffffff !important;
   padding: 10px 12px !important;
   min-height: 0 !important;
   max-height: none !important;
 }
 
-.cool-annotation.gx-redline-card .cool-annotation-content,
-.cool-annotation.gx-comment-card .cool-annotation-content,
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-content,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-content,
 .cool-annotation .gx-rl-text {
   margin-top: 6px !important;
   font-size: 12.5px !important;
@@ -4105,22 +3846,22 @@ button.unobutton.selected {
   overflow: hidden !important;
 }
 
-.cool-annotation.gx-redline-card .cool-annotation-content-author,
-.cool-annotation.gx-comment-card .cool-annotation-content-author {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-content-author,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-content-author {
   font-size: 13px !important;
   line-height: 1.2 !important;
 }
 
 .cool-annotation .gx-meta-date,
-.cool-annotation.gx-redline-card .cool-annotation-date,
-.cool-annotation.gx-comment-card .cool-annotation-date {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-date,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-date {
   font-size: 11px !important;
   margin-top: 1px !important;
 }
 
 /* Plain visible initial — no circle, no stock ghost icon */
-.cool-annotation.gx-redline-card .cool-annotation-img,
-.cool-annotation.gx-comment-card .cool-annotation-img {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-img,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-img {
   width: 20px !important;
   min-width: 20px !important;
   padding: 1px 6px 0 0 !important;
@@ -4130,14 +3871,14 @@ button.unobutton.selected {
   background: transparent !important;
 }
 
-.cool-annotation.gx-redline-card .cool-annotation-img > *:not(.gx-avatar),
-.cool-annotation.gx-comment-card .cool-annotation-img > *:not(.gx-avatar) {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-img > *:not(.gx-avatar),
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-img > *:not(.gx-avatar) {
   display: none !important;
   visibility: hidden !important;
 }
 
-.cool-annotation.gx-redline-card .gx-avatar,
-.cool-annotation.gx-comment-card .gx-avatar,
+.cool-annotation[id^="comment-container-change-"] .gx-avatar,
+.cool-annotation:not([id^="comment-container-change-"]) .gx-avatar,
 .cool-annotation .gx-avatar.gx-avatar-mock,
 .cool-annotation .gx-avatar-lg.gx-avatar-mock {
   display: inline-flex !important;
@@ -4186,8 +3927,8 @@ button.unobutton.selected {
    v62 — track-change card body: enable scroll only
    ══════════════════════════════════════════════════════════════════ */
 
-.cool-annotation.gx-redline-card .cool-annotation-content,
-.cool-annotation.gx-redline-card .gx-rl-text {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-content,
+.cool-annotation[id^="comment-container-change-"] .gx-rl-text {
   overflow-y: auto !important;
   overflow-x: hidden !important;
 }
@@ -4196,14 +3937,14 @@ button.unobutton.selected {
    v63 — one scrollbar + slightly taller body
    ══════════════════════════════════════════════════════════════════ */
 
-.cool-annotation.gx-redline-card .cool-annotation-content {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-content {
   max-height: 5.6em !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
 }
 
 /* Inner text must not scroll — that caused the double scrollbar */
-.cool-annotation.gx-redline-card .gx-rl-text {
+.cool-annotation[id^="comment-container-change-"] .gx-rl-text {
   max-height: none !important;
   overflow: visible !important;
 }
@@ -4212,15 +3953,15 @@ button.unobutton.selected {
    v61 — avatar circle + background only
    ══════════════════════════════════════════════════════════════════ */
 
-.cool-annotation.gx-redline-card .cool-annotation-img,
-.cool-annotation.gx-comment-card .cool-annotation-img {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-img,
+.cool-annotation:not([id^="comment-container-change-"]) .cool-annotation-img {
   width: 28px !important;
   min-width: 28px !important;
   padding: 0 8px 0 0 !important;
 }
 
-.cool-annotation.gx-redline-card .gx-avatar,
-.cool-annotation.gx-comment-card .gx-avatar,
+.cool-annotation[id^="comment-container-change-"] .gx-avatar,
+.cool-annotation:not([id^="comment-container-change-"]) .gx-avatar,
 .cool-annotation .gx-avatar.gx-avatar-mock,
 .cool-annotation .gx-avatar-lg.gx-avatar-mock {
   width: 26px !important;
@@ -4477,13 +4218,13 @@ button.unobutton.selected {
    ══════════════════════════════════════════════════════════════════ */
 
 /* Clamp only the text node — not the whole content cell (avoids false overflow) */
-.cool-annotation.gx-redline-card .cool-annotation-content {
+.cool-annotation[id^="comment-container-change-"] .cool-annotation-content {
   max-height: none !important;
   overflow: visible !important;
 }
 
-.cool-annotation.gx-redline-card .gx-rl-text.gx-clamp,
-.cool-annotation.gx-redline-card .gx-clamp {
+.cool-annotation[id^="comment-container-change-"] .gx-rl-text.gx-clamp,
+.cool-annotation[id^="comment-container-change-"] .gx-clamp {
   display: -webkit-box !important;
   -webkit-box-orient: vertical !important;
   -webkit-line-clamp: 3 !important;
@@ -4494,8 +4235,8 @@ button.unobutton.selected {
   word-break: break-word !important;
 }
 
-.cool-annotation.gx-redline-card.gx-expanded .gx-rl-text.gx-clamp,
-.cool-annotation.gx-redline-card.gx-expanded .gx-clamp {
+.cool-annotation[id^="comment-container-change-"].gx-expanded .gx-rl-text.gx-clamp,
+.cool-annotation[id^="comment-container-change-"].gx-expanded .gx-clamp {
   display: block !important;
   -webkit-line-clamp: unset !important;
   line-clamp: unset !important;
@@ -4549,7 +4290,7 @@ button.unobutton.selected {
   text-decoration: underline !important;
 }
 
-.cool-annotation.gx-redline-card.gx-expanded,
+.cool-annotation[id^="comment-container-change-"].gx-expanded,
 #gramx-changes-root .gx-card.gx-expanded {
   z-index: 20 !important;
 }
@@ -4570,8 +4311,8 @@ button.unobutton.selected {
    ══════════════════════════════════════════════════════════════════ */
 
 .cool-annotation,
-.cool-annotation.gx-redline-card,
-.cool-annotation.gx-comment-card,
+.cool-annotation[id^="comment-container-change-"],
+.cool-annotation:not([id^="comment-container-change-"]),
 .cool-annotation.annotation-pop-up.annotation-active {
   transition: none !important;
   will-change: auto !important;

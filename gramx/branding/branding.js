@@ -13,7 +13,7 @@
 	window.brandProductName = 'GramX Docs';
 	window.brandProductURL = 'http://localhost:3200/';
 	window.enableAccessibility = false;
-		window.__GRAMX_POC_BRANDING = 'v47-stable-comment-layout';
+		window.__GRAMX_POC_BRANDING = 'v48-native-comment-css-classic-footer';
 	window.gramxDebug = true; // set false to silence tracing
 	function dbg() {
 		if (!window.gramxDebug) return;
@@ -1969,14 +1969,17 @@
 				(dateEl && dateEl.getAttribute('data-raw')) ||
 				'';
 			var pretty = formatCardWhen(raw);
-			if (!dateEl) {
-				dateEl = document.createElement('div');
-				dateEl.className = 'gx-meta-date';
-				authorTd.appendChild(dateEl);
-			}
-			if (pretty && dateEl.textContent !== pretty) {
-				dateEl.setAttribute('data-raw', raw);
-				dateEl.textContent = pretty;
+			/* Track-change cards only — keep classic comment footer untouched */
+			if (card.id && card.id.indexOf('comment-container-change-') === 0) {
+				if (!dateEl) {
+					dateEl = document.createElement('div');
+					dateEl.className = 'gx-meta-date';
+					authorTd.appendChild(dateEl);
+				}
+				if (pretty && dateEl.textContent !== pretty) {
+					dateEl.setAttribute('data-raw', raw);
+					dateEl.textContent = pretty;
+				}
 			}
 		}
 
@@ -1987,19 +1990,9 @@
 		}
 	}
 
-	/** Give regular comment cards (and edit/reply boxes) the same card look
-	 *  plus initials avatars when there is no real user avatar. */
+	/** Comment cards styled via CSS on native .cool-annotation (no post-render class). */
 	function decorateCommentCards() {
-		var cards = document.querySelectorAll(
-			'.cool-annotation:not([id^="comment-container-change-"])',
-		);
-		for (var i = 0; i < cards.length; i++) {
-			var card = cards[i];
-			card.classList.add('gx-comment-card');
-			var authorEl = card.querySelector('.cool-annotation-content-author');
-			var name = (authorEl && authorEl.textContent) || '?';
-			ensureCardChrome(card, name, null);
-		}
+		/* intentional no-op — see branding.css .cool-annotation:not([id^="comment-container-change-"]) */
 	}
 
 	function askAiForChange(c) {
