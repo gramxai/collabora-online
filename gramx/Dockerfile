@@ -1,5 +1,5 @@
-# Pinned: 26.04.2.1.1 (2026-07-01) includes .uno:ExtractDocumentStructure?filter=trackchanges.
-# A stale local "latest" was the reason the extract API didn't work — pinning forces the right pull.
+# Pinned: 26.04.2.1.1 (2026-07-01) — required for branding RUN layer + track-changes extract API.
+# NOTE: 26.04.2.4.1+ is distroless (no /bin/sh) and cannot be used with this Dockerfile yet.
 FROM collabora/code:26.04.2.1.1
 
 USER root
