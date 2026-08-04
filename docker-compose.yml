@@ -1,0 +1,81 @@
+# Collabora Online (CODE) 26.04 — local development stack.
+#
+# Build:  docker compose build
+# Run:    docker compose up -d
+# Admin:  https://localhost:9980/browser/dist/admin/admin.html
+#
+# The image generates a self-signed certificate on first start, so the browser
+# will warn on first visit. That is expected for local use; terminate TLS at a
+# reverse proxy in production and set ssl.enable=false / ssl.termination=true.
+
+services:
+  collabora:
+    build:
+      context: ./docker/from-packages
+      dockerfile: Dockerfile
+      args:
+        # 'code' = Collabora Online Development Edition (free, no licence key).
+        # 'cool' needs a partner secret URL, 'key' needs a licence key.
+        type: code
+        # 'repos' = stable. 'repos-staging' / 'repos-snapshot' for pre-release.
+        repo: repos
+    image: code:26.04-local
+    container_name: collabora
+    restart: unless-stopped
+
+    ports:
+      # Bound to loopback only: the admin console is reachable here, so do not
+      # expose it to the LAN. Change to "9980:9980" to reach it from another
+      # device, and put a reverse proxy in front before doing so.
+      - "127.0.0.1:9980:9980"
+
+    environment:
+      # Admin console credentials. Change these.
+      username: admin
+      password: ${COLLABORA_ADMIN_PASSWORD:-changeme}
+
+      # WOPI hosts allowed to embed this server. This is a security control:
+      # only listed hosts can load documents.
+      #
+      # Parsed as a URI, so the port must be a literal number -- a regex is
+      # allowed in the host part but NOT in the port, and coolwsd refuses to
+      # start on e.g. "http://localhost:.*". Escape dots in regex hosts:
+      #   aliasgroup1: https://nextcloud\.example\.com:443
+      # The test WOPI host below runs on the Mac, so coolwsd reaches it via
+      # host.docker.internal (provided by Docker Desktop), not localhost --
+      # inside the container, localhost is the container itself.
+      aliasgroup1: ${COLLABORA_WOPI_HOST:-http://host.docker.internal:8000}
+
+      # Public name clients reach this server by. Needed once a proxy is in front.
+      # server_name: office.example.com
+
+      # TLS is OFF: coolwsd serves plain HTTP on 9980. This is for LOCAL testing
+      # only -- it avoids the self-signed-certificate warning that otherwise
+      # blocks the browser. The port is bound to loopback, so nothing leaves
+      # this machine.
+      #
+      # For anything reachable by others, terminate TLS at a reverse proxy and
+      # use:  --o:ssl.enable=false --o:ssl.termination=true
+      # or let coolwsd do TLS itself with: --o:ssl.enable=true
+      extra_params: >-
+        --o:ssl.enable=false
+        --o:ssl.termination=false
+        --o:num_prespawn_children=2
+
+    # coolwsd isolates each document in a jail. With CAP_SYS_ADMIN it uses
+    # bind mounts (fast); without it, it falls back to copying the jail tree,
+    # which works but makes document open noticeably slower.
+    cap_add:
+      - MKNOD
+      - SYS_ADMIN
+
+    security_opt:
+      - seccomp:./docker/cool-seccomp-profile.json
+
+    healthcheck:
+      # Matches the image's own HEALTHCHECK; restated so `compose ps` reports it.
+      test: ["CMD", "/usr/bin/coolwsd", "--probe", "--use-env-vars"]
+      interval: 30s
+      timeout: 10s
+      start_period: 120s
+      retries: 3
