@@ -57,10 +57,33 @@ services:
       # For anything reachable by others, terminate TLS at a reverse proxy and
       # use:  --o:ssl.enable=false --o:ssl.termination=true
       # or let coolwsd do TLS itself with: --o:ssl.enable=true
+      # redlining_as_comments=true is REQUIRED by the tracked-changes drawer.
+      # When it is false, coolwsd sets DISABLE_REDLINE=1 in the child process
+      # and the redline query the drawer depends on
+      # (.uno:AcceptTrackedChanges) comes back as an empty list — the drawer
+      # then shows "no tracked changes" on a document that plainly has them.
+      #
+      # user_interface.mode: default|compact|tabbed. 'default' resolves to the
+      # tabbed notebookbar on this build; 'compact' gives the single toolbar
+      # row, which is what the GramX app bar is designed to sit above.
+      #
+      # home_mode.enable is the ONLY supported switch for the welcome screen
+      # and the feedback popup — coolwsd 26.04 has no welcome.enable /
+      # feedback.enable key (checked against this image's own coolwsd.xml).
+      # Its own description is explicit that turning it on also caps
+      # concurrent connections at 20 and concurrent open documents at 10.
+      # That is free for local testing; it is a real constraint for a
+      # deployment, so revisit it before this config is used for anything
+      # multi-user.
       extra_params: >-
         --o:ssl.enable=false
         --o:ssl.termination=false
         --o:num_prespawn_children=2
+        --o:per_document.redlining_as_comments=true
+        --o:user_interface.mode=compact
+        --o:home_mode.enable=true
+        --o:allow_update_popup=false
+        --o:fetch_update_check=0
 
     # coolwsd isolates each document in a jail. With CAP_SYS_ADMIN it uses
     # bind mounts (fast); without it, it falls back to copying the jail tree,

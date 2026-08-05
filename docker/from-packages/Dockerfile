@@ -152,6 +152,23 @@ COPY --from=hardened / /hardened/
 COPY /scripts/assemble-rootfs.sh /usr/local/bin/assemble-rootfs.sh
 RUN HARDENED_ROOT=/hardened /usr/local/bin/assemble-rootfs.sh
 
+# GramX branding: the app bar and the docked tracked-changes drawer.
+#
+# This MUST run after assemble-rootfs.sh. That script builds the shipped file
+# list from `dpkg -L`, so files no package owns never reach /rootfs — branding
+# written into /usr/share/coolwsd before assembly would be dropped silently and
+# the image would build green with no branding in it. inject-branding.sh writes
+# into /rootfs directly and fails the build if the cool.html substitution did
+# not take.
+#
+# Set gx_asset_bust to pin the asset query string (e.g. to a release tag);
+# otherwise a build timestamp is used, which is correct for local builds.
+ARG gx_asset_bust
+COPY /branding /gramx-branding
+COPY /scripts/inject-branding.sh /usr/local/bin/inject-branding.sh
+RUN GX_ASSET_BUST="${gx_asset_bust}" ROOTFS=/rootfs \
+    /usr/local/bin/inject-branding.sh /gramx-branding
+
 # ---------------------------------------------------------------------------
 # Capability check: the runtime stage relies on COPY --from carrying the jail's
 # file capabilities (the security.capability xattr on coolforkit-caps and
