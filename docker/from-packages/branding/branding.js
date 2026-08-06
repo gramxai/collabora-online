@@ -964,33 +964,41 @@
 			'<div class="gx-grip" id="gx-grip" role="separator" aria-orientation="vertical" ' +
 			'aria-label="Resize tracked changes drawer" tabindex="0"></div>' +
 			'<div class="gx-header">' +
-			'<span class="gx-logo" aria-hidden="true">' +
-			'<svg viewBox="0 0 24 24" width="16" height="16">' +
-			'<path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>' +
-			'</svg></span>' +
 			'<div class="gx-titles"><h2>Tracked changes</h2>' +
 			'<span class="gx-subtitle" id="gx-subtitle">Review inserts, deletes &amp; formats</span></div>' +
+			'<div class="gx-header-actions">' +
 			'<span class="gx-count" id="gx-count">0</span>' +
-			'<button type="button" id="gx-get-changes" class="gx-iconbtn gx-refresh-btn" title="Refresh changes">&#8635;</button>' +
-			'<button type="button" id="gx-collapse" class="gx-iconbtn" title="Close panel">&#10005;</button>' +
+			'<button type="button" id="gx-get-changes" class="gx-iconbtn gx-refresh-btn" title="Refresh changes" aria-label="Refresh changes">' +
+			'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+			'<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>' +
+			'</svg></button>' +
+			'<button type="button" id="gx-collapse" class="gx-iconbtn" title="Close panel" aria-label="Close panel">' +
+			'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
+			'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>' +
+			'</svg></button>' +
+			'</div>' +
 			'</div>' +
 			'<div class="gx-tools">' +
 			'<div class="gx-summary" id="gx-summary"></div>' +
 			'<div class="gx-chips" id="gx-chips">' +
-			'<button type="button" class="gx-chip active" data-kind="all">All</button>' +
-			'<button type="button" class="gx-chip" data-kind="insert">Inserted</button>' +
-			'<button type="button" class="gx-chip" data-kind="delete">Deleted</button>' +
-			'<button type="button" class="gx-chip" data-kind="format">Formatted</button>' +
+			'<button type="button" class="gx-chip active" data-kind="all" title="All changes">All</button>' +
+			'<button type="button" class="gx-chip" data-kind="insert" title="Inserted changes">Add</button>' +
+			'<button type="button" class="gx-chip" data-kind="delete" title="Deleted changes">Del</button>' +
+			'<button type="button" class="gx-chip" data-kind="format" title="Formatted changes">Fmt</button>' +
 			'</div>' +
 			'<input type="search" class="gx-search" id="gx-search" ' +
 			'placeholder="Search changes, authors…" aria-label="Search tracked changes">' +
 			'</div>' +
 			'<div class="gx-body" id="gx-body"><div class="gx-empty">Loading changes…</div></div>' +
 			'<div class="gx-actions">' +
+			'<div class="gx-actions-main">' +
 			'<button type="button" id="gx-accept-all" class="primary">Accept all</button>' +
 			'<button type="button" id="gx-reject-all" class="danger">Reject all</button>' +
-			'<button type="button" id="gx-prev" title="Previous change">&#8593;</button>' +
-			'<button type="button" id="gx-next" title="Next change">&#8595;</button>' +
+			'</div>' +
+			'<div class="gx-actions-nav">' +
+			'<button type="button" id="gx-prev" title="Previous change" aria-label="Previous change">&#8593;</button>' +
+			'<button type="button" id="gx-next" title="Next change" aria-label="Next change">&#8595;</button>' +
+			'</div>' +
 			'</div>';
 		host.appendChild(panelEl);
 		dockDrawer();
@@ -1322,9 +1330,9 @@
 		for (var j = 0; j < chips.length; j++) {
 			var k = chips[j].getAttribute('data-kind');
 			if (k === 'all') chips[j].textContent = 'All (' + cache.length + ')';
-			else if (k === 'insert') chips[j].textContent = 'Inserted (' + c.insert + ')';
-			else if (k === 'delete') chips[j].textContent = 'Deleted (' + c['delete'] + ')';
-			else if (k === 'format') chips[j].textContent = 'Formatted (' + fmt + ')';
+			else if (k === 'insert') chips[j].textContent = 'Add (' + c.insert + ')';
+			else if (k === 'delete') chips[j].textContent = 'Del (' + c['delete'] + ')';
+			else if (k === 'format') chips[j].textContent = 'Fmt (' + fmt + ')';
 		}
 	}
 

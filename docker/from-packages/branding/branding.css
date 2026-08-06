@@ -28,6 +28,11 @@
   --gx-font: "Segoe UI", system-ui, -apple-system, sans-serif;
   --gx-drawer-w: 340px;
   --gx-appbar-h: 46px;
+
+  /* Drawer matches the document surface — clean white with hairline dividers. */
+  --gx-drawer-bg: #ffffff;
+  --gx-drawer-head: #ffffff;
+  --gx-drawer-line: var(--gx-border);
 }
 
 /* Typography only — the toolbar and dialogs keep Collabora's own layout. */
@@ -241,9 +246,8 @@ body,
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: var(--gx-surface);
-  border-left: 1px solid var(--gx-border);
-  box-shadow: -6px 0 18px rgba(15, 23, 42, 0.05);
+  background: var(--gx-drawer-bg);
+  border-left: 1px solid var(--gx-drawer-line);
   color: var(--gx-text);
   font-family: var(--gx-font);
   overflow: hidden;
@@ -286,23 +290,13 @@ body,
 #gramx-changes-root .gx-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  background: linear-gradient(135deg, #1554cc 0%, #1a6bff 55%, #4d8fff 100%);
-  color: #fff;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--gx-drawer-head);
+  border-bottom: 1px solid var(--gx-drawer-line);
+  color: var(--gx-text);
   flex: 0 0 auto;
-}
-
-#gramx-changes-root .gx-logo {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.18);
-  color: #fff;
 }
 
 #gramx-changes-root .gx-titles {
@@ -311,53 +305,70 @@ body,
 }
 #gramx-changes-root .gx-titles h2 {
   margin: 0;
-  font-size: 13.5px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--gx-text);
+  line-height: 1.25;
 }
 #gramx-changes-root .gx-subtitle {
   display: block;
   margin-top: 1px;
-  font-size: 10.5px;
-  color: rgba(255, 255, 255, 0.75);
+  font-size: 10px;
+  color: var(--gx-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+#gramx-changes-root .gx-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 
 #gramx-changes-root .gx-count {
-  padding: 2px 8px;
+  padding: 1px 7px;
+  margin-right: 2px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
-  color: #fff;
-  font-size: 12px;
+  background: var(--gx-surface-2);
+  border: 1px solid var(--gx-border);
+  color: var(--gx-muted);
+  font-size: 11px;
   font-weight: 700;
+  line-height: 1.35;
 }
 
 #gramx-changes-root .gx-iconbtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-  font-size: 13px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--gx-muted);
   line-height: 1;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+#gramx-changes-root .gx-iconbtn svg {
+  display: block;
+  flex: 0 0 auto;
 }
 #gramx-changes-root .gx-iconbtn:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--gx-surface-2);
+  color: var(--gx-text);
 }
-/* refresh button glows while the list is known to be out of date */
+/* refresh button marks itself while the list is known to be out of date */
 #gramx-changes-root .gx-iconbtn.gx-stale {
-  background: #fbbf24;
-  color: #422006;
+  background: #fde68a;
+  color: #78350f;
 }
 
 /* —— filters / summary —— */
@@ -365,26 +376,29 @@ body,
 #gramx-changes-root .gx-tools {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--gx-border);
-  background: var(--gx-surface-2);
+  gap: 5px;
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid var(--gx-drawer-line);
+  background: transparent;
   flex: 0 0 auto;
 }
 
 #gramx-changes-root .gx-summary {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding-top: 2px;
 }
 #gramx-changes-root .gx-summary:empty {
   display: none;
 }
 #gramx-changes-root .gx-sum {
-  padding: 2px 8px;
+  padding: 3px 7px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 9.5px;
   font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
 }
 #gramx-changes-root .gx-sum.ins {
   background: rgba(26, 107, 255, 0.14);
@@ -401,18 +415,24 @@ body,
 
 #gramx-changes-root .gx-chips {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  flex-wrap: nowrap;
+  gap: 3px;
 }
 #gramx-changes-root .gx-chip {
-  padding: 4px 10px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 3px;
   border: 1px solid var(--gx-border);
   border-radius: 999px;
-  background: var(--gx-surface);
+  background: #fff;
   color: var(--gx-muted);
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 9.5px;
   font-weight: 600;
+  line-height: 1.2;
+  min-height: 18px;
+  white-space: nowrap;
+  text-align: center;
   cursor: pointer;
   transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
@@ -429,13 +449,14 @@ body,
 #gramx-changes-root .gx-search {
   width: 100%;
   box-sizing: border-box;
-  padding: 7px 10px;
+  padding: 5px 9px;
   border: 1px solid var(--gx-border);
   border-radius: var(--gx-radius-sm);
-  background: var(--gx-surface);
+  background: #fff;
   color: var(--gx-text);
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
+  line-height: 1.35;
 }
 #gramx-changes-root .gx-search:focus {
   outline: none;
@@ -449,8 +470,8 @@ body,
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 10px 12px;
-  background: var(--gx-surface-2);
+  padding: 4px 0 10px;
+  background: transparent;
 }
 
 #gramx-changes-root .gx-body::-webkit-scrollbar {
@@ -464,11 +485,13 @@ body,
 }
 
 /* day separators */
+/* .gx-body lost its horizontal padding so rows can run full-bleed to the
+ * accent stripe; anything that is not a row insets itself instead. */
 #gramx-changes-root .gx-day {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 12px 2px 6px;
+  margin: 10px 12px 6px;
 }
 #gramx-changes-root .gx-day-line {
   flex: 1 1 auto;
@@ -483,7 +506,8 @@ body,
 #gramx-changes-root .gx-day-label {
   padding: 2px 9px;
   border-radius: 8px;
-  background: rgba(148, 163, 184, 0.12);
+  background: var(--gx-surface-2);
+  border: 1px solid var(--gx-border);
   color: var(--gx-muted);
   font-size: 10px;
   font-weight: 700;
@@ -497,10 +521,11 @@ body,
   display: flex;
   align-items: center;
   gap: 7px;
-  margin: 12px 0 6px;
+  margin: 10px 12px 6px;
   padding: 5px 8px;
   border-radius: var(--gx-radius-sm);
-  background: rgba(148, 163, 184, 0.1);
+  background: var(--gx-surface-2);
+  border: 1px solid var(--gx-border);
   font-size: 12px;
   font-weight: 600;
 }
@@ -514,30 +539,29 @@ body,
 #gramx-changes-root .gx-group-count {
   padding: 1px 7px;
   border-radius: 999px;
-  background: var(--gx-surface);
+  background: rgba(15, 23, 42, 0.06);
   color: var(--gx-muted);
   font-size: 11px;
 }
 
-/* cards */
+/* Rows, not cards: no fill, no shadow, no rounded box. The only persistent
+ * decoration is the left accent stripe; everything else is type. */
 #gramx-changes-root .gx-card {
   position: relative;
-  margin-bottom: 8px;
-  padding: 10px 12px;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  border-left-width: 3px;
-  border-radius: var(--gx-radius);
-  background: var(--gx-surface);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  padding: 10px 12px 10px 14px;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--gx-drawer-line);
+  border-radius: 0;
+  background: transparent;
   cursor: pointer;
-  transition: box-shadow 0.14s ease, border-color 0.14s ease;
+  transition: background 0.12s ease;
 }
 #gramx-changes-root .gx-card:hover {
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+  background: var(--gx-surface-2);
 }
 #gramx-changes-root .gx-card.active {
-  border-color: var(--gx-accent);
-  box-shadow: 0 0 0 2px rgba(26, 107, 255, 0.22);
+  background: var(--gx-accent-soft);
 }
 #gramx-changes-root .gx-card.gx-k-insert {
   border-left-color: var(--gx-accent);
@@ -557,23 +581,24 @@ body,
   margin-bottom: 6px;
 }
 
+/* With the card fill gone, the badge is the primary kind signal. */
 #gramx-changes-root .gx-kind {
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(148, 163, 184, 0.16);
+  background: rgba(100, 116, 139, 0.16);
   color: #475569;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 #gramx-changes-root .gx-card.gx-k-insert .gx-kind {
-  background: var(--gx-accent-soft);
+  background: rgba(26, 107, 255, 0.13);
   color: var(--gx-accent-dark);
 }
 #gramx-changes-root .gx-card.gx-k-delete .gx-kind {
-  background: rgba(220, 38, 38, 0.12);
-  color: #b91c1c;
+  background: rgba(220, 38, 38, 0.13);
+  color: #b3261e;
 }
 
 #gramx-changes-root .gx-card-btns {
@@ -598,7 +623,7 @@ body,
   padding: 0;
   border: 1px solid var(--gx-border);
   border-radius: 6px;
-  background: var(--gx-surface);
+  background: #fff;
   font-size: 11px;
   line-height: 1;
   cursor: pointer;
@@ -672,6 +697,7 @@ body,
   padding: 6px 8px;
   border-radius: var(--gx-radius-sm);
   background: var(--gx-surface-2);
+  border: 1px solid var(--gx-border);
   color: #475569;
   font-size: 11.5px;
 }
@@ -739,40 +765,74 @@ body,
 /* —— action bar —— */
 
 #gramx-changes-root .gx-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 8px 10px;
   border-top: 1px solid var(--gx-border);
-  background: var(--gx-surface);
+  background: #fff;
   flex: 0 0 auto;
 }
+#gramx-changes-root .gx-actions-main,
+#gramx-changes-root .gx-actions-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#gramx-changes-root .gx-actions-nav {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
 #gramx-changes-root .gx-actions button {
-  padding: 8px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 4px 10px;
   border: 1px solid var(--gx-border);
-  border-radius: var(--gx-radius-sm);
-  background: var(--gx-surface);
+  border-radius: 6px;
+  background: #fff;
   color: var(--gx-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
-  transition: background 0.12s ease, border-color 0.12s ease;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+#gramx-changes-root .gx-actions #gx-prev,
+#gramx-changes-root .gx-actions #gx-next {
+  flex: 0 0 28px;
+  width: 28px;
+  padding: 0;
+  font-size: 13px;
+  color: var(--gx-muted);
 }
 #gramx-changes-root .gx-actions button:hover {
   background: var(--gx-surface-2);
 }
 #gramx-changes-root .gx-actions button.primary {
-  background: #0f172a;
-  border-color: #0f172a;
+  background: var(--gx-accent);
+  border-color: var(--gx-accent);
   color: #fff;
 }
 #gramx-changes-root .gx-actions button.primary:hover {
-  background: #1e293b;
+  background: var(--gx-accent-dark);
+  border-color: var(--gx-accent-dark);
 }
 #gramx-changes-root .gx-actions button.danger {
   color: var(--gx-danger);
-  border-color: rgba(225, 29, 72, 0.35);
+  border-color: rgba(225, 29, 72, 0.3);
+  background: #fff;
+}
+#gramx-changes-root .gx-actions button.danger:hover {
+  background: rgba(225, 29, 72, 0.06);
+  border-color: rgba(225, 29, 72, 0.45);
+}
+#gramx-changes-root .gx-actions #gx-prev:hover,
+#gramx-changes-root .gx-actions #gx-next:hover {
+  color: var(--gx-text);
 }
 #gramx-changes-root .gx-actions button.busy {
   opacity: 0.6;
