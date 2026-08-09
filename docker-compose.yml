@@ -2,6 +2,7 @@
 #
 # Build:  docker compose build
 # Run:    docker compose up -d
+# oCIS / on-prem (TLS proxy):  docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 # Admin:  https://localhost:9980/browser/dist/admin/admin.html
 #
 # The image generates a self-signed certificate on first start, so the browser
@@ -49,41 +50,53 @@ services:
       # Public name clients reach this server by. Needed once a proxy is in front.
       # server_name: office.example.com
 
-      # TLS is OFF: coolwsd serves plain HTTP on 9980. This is for LOCAL testing
-      # only -- it avoids the self-signed-certificate warning that otherwise
-      # blocks the browser. The port is bound to loopback, so nothing leaves
-      # this machine.
+      # extra_params — why each flag is set. Comments stay above this block:
+      # a '#' inside the folded string is passed to coolwsd as an argument.
       #
-      # For anything reachable by others, terminate TLS at a reverse proxy and
-      # use:  --o:ssl.enable=false --o:ssl.termination=true
-      # or let coolwsd do TLS itself with: --o:ssl.enable=true
-      # redlining_as_comments=true is REQUIRED by the tracked-changes drawer.
-      # When it is false, coolwsd sets DISABLE_REDLINE=1 in the child process
-      # and the redline query the drawer depends on
-      # (.uno:AcceptTrackedChanges) comes back as an empty list — the drawer
-      # then shows "no tracked changes" on a document that plainly has them.
-      #
-      # user_interface.mode: default|compact|tabbed. 'default' resolves to the
-      # tabbed notebookbar on this build; 'compact' gives the single toolbar
-      # row, which is what the GramX app bar is designed to sit above.
-      #
-      # home_mode.enable is the ONLY supported switch for the welcome screen
-      # and the feedback popup — coolwsd 26.04 has no welcome.enable /
-      # feedback.enable key (checked against this image's own coolwsd.xml).
-      # Its own description is explicit that turning it on also caps
-      # concurrent connections at 20 and concurrent open documents at 10.
-      # That is free for local testing; it is a real constraint for a
-      # deployment, so revisit it before this config is used for anything
-      # multi-user.
+      # ssl.enable=false
+      #   Local only: coolwsd serves plain HTTP on 9980 so the browser is not
+      #   blocked by the image's self-signed cert. Port is loopback-only.
+      # ssl.termination=false
+      #   No TLS reverse proxy in this file. For oCIS/on-prem use
+      #   docker-compose.prod.yml (ssl.termination=true + server_name).
+      # num_prespawn_children=1
+      #   Idle LibreOffice kits sit in RAM. 1 is enough for low usage / 4 GB;
+      #   2+ wastes memory before anyone opens a document.
+      # memproportion=50
+      #   Collabora may use at most 50% of host (or cgroup) RAM, then unloads
+      #   idle docs. Default 80% OOMs a 4 GB box shared with oCIS.
+      # per_document.max_concurrency=2
+      #   Threads per open document. Default 4 oversubscribes a 2-vCPU host.
+      # per_document.idle_timeout_secs=900
+      #   Drop an idle document after 15 min (default 1 h) to free RAM.
+      # per_document.redlining_as_comments=true
+      #   Required by the GramX tracked-changes drawer. If false, coolwsd sets
+      #   DISABLE_REDLINE=1 and .uno:AcceptTrackedChanges returns empty.
+      # user_interface.mode=compact
+      #   Single toolbar row. 'default' is the tabbed notebookbar; GramX app
+      #   bar is built to sit above compact.
+      # home_mode.enable=false
+      #   true disables CODE welcome/feedback but caps 20 connections / 10
+      #   open docs. Leave false; do not use that cap in shared/prod.
+      # allow_update_popup=false
+      #   Hide the in-editor "new version available" nag (CODE only).
+      # fetch_update_check=0
+      #   Do not poll Collabora for newer releases (hours; 0 = off).
+      # logging.level=warning
+      #   Less stdout noise than default information/debug.
       extra_params: >-
         --o:ssl.enable=false
         --o:ssl.termination=false
-        --o:num_prespawn_children=2
+        --o:num_prespawn_children=1
+        --o:memproportion=50
+        --o:per_document.max_concurrency=2
+        --o:per_document.idle_timeout_secs=900
         --o:per_document.redlining_as_comments=true
         --o:user_interface.mode=compact
-        --o:home_mode.enable=true
+        --o:home_mode.enable=false
         --o:allow_update_popup=false
         --o:fetch_update_check=0
+        --o:logging.level=warning
 
     # coolwsd isolates each document in a jail. With CAP_SYS_ADMIN it uses
     # bind mounts (fast); without it, it falls back to copying the jail tree,
