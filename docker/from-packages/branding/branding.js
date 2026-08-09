@@ -10,10 +10,13 @@
 (function () {
 	'use strict';
 
+	// CODE builds compile ENABLE_WELCOME_MESSAGE, so FileServer always blanks
+	// %PRODUCT_BRANDING_*% in cool.html — user_interface.brandProductName/URL in
+	// coolwsd config are ignored. Product identity has to live here (this file
+	// loads after global.js and is the supported override point for CODE).
 	window.brandProductName = 'GramX Docs';
 	window.brandProductURL = 'http://localhost:3200/';
-	window.enableAccessibility = false;
-		window.__GRAMX_POC_BRANDING = 'v49-appbar-docked-drawer';
+	window.__GRAMX_POC_BRANDING = 'v49-appbar-docked-drawer';
 	window.gramxDebug = true; // set false to silence tracing
 	function dbg() {
 		if (!window.gramxDebug) return;
@@ -22,206 +25,6 @@
 		console.info.apply(console, args);
 	}
 	console.info('[gramx-poc] branding.js executed', window.__GRAMX_POC_BRANDING);
-
-	/* -------- Custom vs Stock toggle (perf A/B) --------
-	 * Stock mode disables branding.css and skips our DOM decorations so you
-	 * can compare Collabora defaults vs GramX POC under the same document. */
-	var BRANDING_MODE_KEY = 'gx-branding-mode'; // 'custom' | 'stock'
-	var brandingToggleEl = null;
-
-	function getBrandingMode() {
-		try {
-			var m = localStorage.getItem(BRANDING_MODE_KEY);
-			if (m === 'stock' || m === 'custom') return m;
-		} catch (e) {
-			/* ignore */
-		}
-		return 'custom';
-	}
-
-	function isCustomBrandingEnabled() {
-		return getBrandingMode() === 'custom';
-	}
-
-	function setBrandingStylesheetsEnabled(on) {
-		var links = document.querySelectorAll('link[rel="stylesheet"]');
-		for (var i = 0; i < links.length; i++) {
-			var href = links[i].getAttribute('href') || '';
-			if (/branding(\.css|-desktop\.css)/i.test(href)) {
-				links[i].disabled = !on;
-			}
-		}
-	}
-
-	function stripCustomDecorations() {
-		var seeMore = document.querySelectorAll('.gx-see-more');
-		for (var i = 0; i < seeMore.length; i++) seeMore[i].remove();
-		var avatars = document.querySelectorAll('.cool-annotation .gx-avatar');
-		for (var a = 0; a < avatars.length; a++) avatars[a].remove();
-		var cards = document.querySelectorAll(
-			'.cool-annotation.gx-redline-card, .cool-annotation.gx-comment-card',
-		);
-		for (var c = 0; c < cards.length; c++) {
-			var card = cards[c];
-			card.classList.remove(
-				'gx-redline-card',
-				'gx-comment-card',
-				'gx-expanded',
-				'gx-no-stock-avatar',
-			);
-			var imgs = card.querySelectorAll('img');
-			for (var im = 0; im < imgs.length; im++) {
-				imgs[im].style.display = '';
-				imgs[im].removeAttribute('aria-hidden');
-			}
-			var meta = card.querySelectorAll('.gx-meta-date');
-			for (var m = 0; m < meta.length; m++) meta[m].remove();
-			var rl = card.querySelector('.gx-rl-text');
-			if (rl && rl.parentNode) {
-				var plain = document.createElement('div');
-				plain.className = 'cool-annotation-content';
-				plain.textContent = rl.textContent || '';
-				rl.parentNode.replaceChild(plain, rl);
-			}
-		}
-		if (panelEl) {
-			panelEl.classList.add('gx-hidden');
-			panelEl.style.display = 'none';
-		}
-		if (fabEl) {
-			fabEl.classList.remove('show');
-			fabEl.style.display = 'none';
-		}
-		var extras = document.querySelectorAll(
-			'#gx-review-record, #gx-sidebar-toggle, #gx-sel-ai-root, .gx-ai-ctx-dom',
-		);
-		for (var e = 0; e < extras.length; e++) {
-			extras[e].style.display = 'none';
-		}
-		releaseAppBarControls();
-	}
-
-	/** Hand Collabora's own controls back to .main-nav and hide the app bar.
-	 *  Without this, stock mode would lose the Editing dropdown and the user
-	 *  list — they live inside our header once adopted. */
-	function releaseAppBarControls() {
-		var nav = document.querySelector('.main-nav');
-		if (nav) {
-			var ids = ['viewMode', 'userListHeader'];
-			for (var i = 0; i < ids.length; i++) {
-				var el = document.getElementById(ids[i]);
-				if (el && el.parentNode !== nav) nav.appendChild(el);
-			}
-		}
-		if (appbarEl) appbarEl.style.display = 'none';
-		document.documentElement.classList.remove(
-			'gx-has-appbar',
-			'gx-drawer-open',
-		);
-	}
-
-	function applyBrandingMode(mode, opts) {
-		opts = opts || {};
-		if (mode !== 'stock' && mode !== 'custom') mode = 'custom';
-		try {
-			localStorage.setItem(BRANDING_MODE_KEY, mode);
-		} catch (e) {
-			/* ignore */
-		}
-		var custom = mode === 'custom';
-		document.documentElement.classList.toggle('gx-stock-mode', !custom);
-		document.documentElement.classList.toggle('gx-custom-mode', custom);
-		setBrandingStylesheetsEnabled(custom);
-
-		if (!custom) {
-			stripCustomDecorations();
-		} else {
-			if (panelEl) {
-				panelEl.style.display = '';
-			}
-			if (fabEl) {
-				fabEl.style.display = '';
-				fabEl.classList.add('show');
-			}
-			var extras = document.querySelectorAll(
-				'#gx-review-record, #gx-sidebar-toggle',
-			);
-			for (var e = 0; e < extras.length; e++) {
-				extras[e].style.display = '';
-			}
-			if (appbarEl) appbarEl.style.display = '';
-			if (!opts.skipBootWork && document.body) {
-				try {
-					ensureAppBar();
-					ensureUi();
-					renderPanel();
-					hookSocket();
-					refreshCache();
-					ensureReviewRecordButton();
-					ensureSidebarToggle();
-					adoptAppBarControls();
-					getChangesNow();
-				} catch (err) {
-					dbg('re-enable custom failed', err);
-				}
-			}
-		}
-		syncBrandingToggleUi();
-		dbg('branding mode:', mode);
-	}
-
-	function syncBrandingToggleUi() {
-		if (!brandingToggleEl) return;
-		var custom = isCustomBrandingEnabled();
-		brandingToggleEl.setAttribute('data-mode', custom ? 'custom' : 'stock');
-		brandingToggleEl.title = custom
-			? 'Custom UI on — click for stock Collabora (perf test)'
-			: 'Stock Collabora on — click for GramX custom UI';
-		brandingToggleEl.setAttribute(
-			'aria-label',
-			custom ? 'Custom UI on' : 'Stock UI on',
-		);
-		brandingToggleEl.innerHTML = custom
-			? '<svg class="gx-bt-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="7" x="3" y="3" rx="1"/><rect width="9" height="7" x="3" y="14" rx="1"/><rect width="5" height="7" x="16" y="14" rx="1"/></svg>'
-			: '<svg class="gx-bt-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/></svg>';
-		brandingToggleEl.style.background = custom ? '#111827' : '#374151';
-	}
-
-	function ensureBrandingToggle() {
-		if (brandingToggleEl && document.body.contains(brandingToggleEl)) {
-			syncBrandingToggleUi();
-			return;
-		}
-		brandingToggleEl = document.getElementById('gx-branding-toggle');
-		if (!brandingToggleEl) {
-			brandingToggleEl = document.createElement('button');
-			brandingToggleEl.id = 'gx-branding-toggle';
-			brandingToggleEl.type = 'button';
-			brandingToggleEl.setAttribute('aria-label', 'Toggle custom branding');
-			/* Inline styles so the control works even when branding.css is disabled */
-			brandingToggleEl.style.cssText =
-				'position:fixed;top:10px;right:12px;z-index:2147483646;' +
-				'display:inline-flex;align-items:center;justify-content:center;' +
-				'width:26px;height:26px;padding:0;border-radius:6px;border:1px solid #d1d5db;' +
-				'background:#111827;color:#fff;' +
-				'cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);';
-			brandingToggleEl.addEventListener('click', function (ev) {
-				ev.preventDefault();
-				ev.stopPropagation();
-				var next = isCustomBrandingEnabled() ? 'stock' : 'custom';
-				applyBrandingMode(next);
-			});
-			(document.body || document.documentElement).appendChild(brandingToggleEl);
-		}
-		syncBrandingToggleUi();
-	}
-
-	window.gramxSetBrandingMode = function (mode) {
-		applyBrandingMode(mode === 'stock' ? 'stock' : 'custom');
-	};
-	window.gramxToggleBranding = function () {
-		applyBrandingMode(isCustomBrandingEnabled() ? 'stock' : 'custom');
-	};
 
 	/**
 	 * Authoritative cache, parsed from the engine's redlines payload.
@@ -941,8 +744,6 @@
 	/* ---------------- panel UI ---------------- */
 
 	function ensureUi() {
-		ensureBrandingToggle();
-		if (!isCustomBrandingEnabled()) return;
 		if (document.getElementById('gramx-changes-root')) {
 			panelEl = document.getElementById('gramx-changes-root');
 			dockDrawer();
@@ -2205,13 +2006,12 @@
 	function observeChrome() {
 		var run = null;
 		var mo = new MutationObserver(function () {
-			if (!isCustomBrandingEnabled()) return;
 			if (Date.now() < selfMutationUntil) return;
 			if (isTyping()) return;
 			if (run) clearTimeout(run);
 			run = setTimeout(function () {
 				run = null;
-				if (!isCustomBrandingEnabled() || isTyping()) return;
+				if (isTyping()) return;
 				try {
 					ensureChrome();
 				} catch (e) {
@@ -2233,35 +2033,24 @@
 				setTimeout(boot, 300);
 				return;
 			}
-			ensureBrandingToggle();
-			applyBrandingMode(getBrandingMode(), { skipBootWork: true });
-
-			if (isCustomBrandingEnabled()) {
-				// Collabora may recreate body nodes; recreate panel if missing.
-				if (!document.getElementById('gramx-changes-root')) {
-					panelEl = null;
-					fabEl = null;
-				}
-				ensureChrome();
-				ensureUi();
-				renderPanel();
-				hookSocket();
-				refreshCache();
+			// Collabora may recreate body nodes; recreate panel if missing.
+			if (!document.getElementById('gramx-changes-root')) {
+				panelEl = null;
+				fabEl = null;
 			}
+			ensureChrome();
+			ensureUi();
+			renderPanel();
+			hookSocket();
+			refreshCache();
 
 			if (!booted) {
 				booted = true;
 				trackTypingActivity();
-				if (isCustomBrandingEnabled()) {
-					setTimeout(ensureSidebarOpenOnce, 1800);
-					setTimeout(function () {
-						if (isCustomBrandingEnabled()) getChangesNow();
-					}, 2500);
-				}
+				setTimeout(ensureSidebarOpenOnce, 1800);
+				setTimeout(getChangesNow, 2500);
 				setInterval(function () {
 					try {
-						ensureBrandingToggle();
-						if (!isCustomBrandingEnabled()) return;
 						if (!document.getElementById('gramx-changes-root')) {
 							panelEl = null;
 							fabEl = null;
