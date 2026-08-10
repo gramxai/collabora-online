@@ -1,0 +1,47 @@
+# syntax=docker/dockerfile:1.4
+#
+# UI-only overlay on the already-compiled from-source image.
+# Does NOT compile engine or coolwsd. Typical time: 1–3 minutes.
+#
+#   docker build -f docker/from-source-gh-action/Dockerfile.ui -t code:from-source-ui .
+#   docker compose -f docker-compose.yml -f docker-compose.src.yml up -d --force-recreate collabora-src
+#
+# Use Dockerfile.local (hours) only when C++ / kit / engine changed.
+
+FROM code:from-source
+
+USER 0
+
+COPY docker/from-packages/branding /branding
+COPY docker/from-packages/scripts/inject-branding.sh /tmp/inject-branding.sh
+COPY online/browser/js/global.js /usr/share/coolwsd/browser/dist/global.js
+COPY online/browser/css/gramx-ui.css /usr/share/coolwsd/browser/dist/gramx-ui.css
+
+RUN set -eu \
+ && chmod +x /tmp/inject-branding.sh \
+ && ROOTFS=/ /bin/sh /tmp/inject-branding.sh /branding \
+ && html=/usr/share/coolwsd/browser/dist/cool.html \
+ && sed -i \
+      -e 's|browser/%VERSION%/|browser/dist/|g' \
+      -e 's|/browser/26.04.3.1/|/browser/dist/|g' \
+      "$html" \
+ && grep -q 'gramx-ui.css' "$html" \
+    || sed -i 's|</head>|<link rel="stylesheet" href="/browser/dist/gramx-ui.css">\
+</head>|' "$html" \
+ && grep -q 'id="gx-light-probe"' "$html" \
+    || sed -i 's|<body>|<body>\
+<div id="gx-light-probe" role="status">GramX light UI</div>|' "$html" \
+ && chown 1001:1001 \
+      /usr/share/coolwsd/browser/dist/global.js \
+      /usr/share/coolwsd/browser/dist/gramx-ui.css \
+      /usr/share/coolwsd/browser/dist/cool.html \
+      /usr/share/coolwsd/browser/dist/branding.css \
+      /usr/share/coolwsd/browser/dist/branding.js \
+ && chmod 644 \
+      /usr/share/coolwsd/browser/dist/global.js \
+      /usr/share/coolwsd/browser/dist/gramx-ui.css \
+      /usr/share/coolwsd/browser/dist/cool.html \
+      /usr/share/coolwsd/browser/dist/branding.css \
+      /usr/share/coolwsd/browser/dist/branding.js
+
+USER 1001

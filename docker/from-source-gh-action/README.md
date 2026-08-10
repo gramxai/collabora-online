@@ -1,12 +1,16 @@
-This directory contains relevant files for building a docker image from source code using GitHub Actions. The Dockerfile is used to build the image is different from the regular from-source approach as it isolates the build within docker so that the build environment is not dependent on the host environment.
+This directory contains Docker files for building Collabora Online from source.
 
-Right now the engine is not built from source but uses the prebuilt binaries.
+- `Dockerfile` — CI path: clones Gerrit `main` + `ENGINE_ASSETS`. **Not** what GramX Plan B uses for co-26.04.
+- `Dockerfile.local` — Plan B: `COPY` the nested clone at repo-root `online/`, compile **engine from source**, then coolwsd. Native arch. Several hours, ~40 GB free.
 
-## Build locally
+Full history, how to run compose, how to edit, rebuild, and WOPI:
 
-To build the image locally, run the following command:
+**[../../online/GRAMX-PLAN-B.md](../../online/GRAMX-PLAN-B.md)**
 
 ```bash
-docker build -t code .
+# from GramX repo root
+docker build -f docker/from-source-gh-action/Dockerfile.local -t code:from-source .
 ```
+
+`build.sh` copies that tree and will **not** `git pull` over your edits.
 

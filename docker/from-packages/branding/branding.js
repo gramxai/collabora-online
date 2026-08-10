@@ -16,8 +16,74 @@
 	// loads after global.js and is the supported override point for CODE).
 	window.brandProductName = 'GramX Docs';
 	window.brandProductURL = 'http://localhost:3200/';
-	window.__GRAMX_POC_BRANDING = 'v49-appbar-docked-drawer';
+	window.__GRAMX_POC_BRANDING = 'v62-overlay';
 	window.gramxDebug = true; // set false to silence tracing
+
+	// OpenAI-compatible Ask AI. Browser CSP blocks direct LLM calls from
+	// cool.html, so requests go to the WOPI host via postMessage.
+	// Model comes from WOPI env (GRAMX_AI_MODEL). Apply replaces selection
+	// with track changes (not a comment).
+	window.gramxAI = window.gramxAI || {
+		defaultPrompt:
+			'Review the selected text. Suggest a clearer rewrite or a brief note a reviewer would leave. Be concise.',
+	};
+
+	// Primary kill switch is inject-branding.sh (cool.html flags + blank
+	// rating URLs). Re-assert here: cool.html is cached ~128 days under a
+	// version hash that does not change on a branding-only rebuild, so an
+	// old tab can still have autoShowFeedback=true until this JS loads.
+	window.autoShowFeedback = false;
+	window.autoShowWelcome = false;
+	window.enableWelcomeMessage = false;
+
+	function suppressCodeNags() {
+		window.autoShowFeedback = false;
+		window.autoShowWelcome = false;
+		window.enableWelcomeMessage = false;
+		try {
+			if (window.prefs && typeof window.prefs.set === 'function') {
+				window.prefs.set('WSDFeedbackEnabled', 'false');
+				window.prefs.set('WSDFeedbackCount', '0');
+				if (
+					window.app &&
+					app.socket &&
+					app.socket.WSDServer &&
+					app.socket.WSDServer.Version
+				) {
+					window.prefs.set(
+						'WSDWelcomeVersion',
+						app.socket.WSDServer.Version
+					);
+				}
+			}
+		} catch (e) {
+			dbg('suppressCodeNags prefs', e);
+		}
+		var sel =
+			'.iframe-dialog-modal, .iframe-welcome-modal, #iframe-feedback, iframe[src*="rating.collaboraonline.com"]';
+		var nodes = document.querySelectorAll(sel);
+		var removed = false;
+		for (var i = 0; i < nodes.length; i++) {
+			var el = nodes[i];
+			var wrap =
+				el.closest('.iframe-dialog-modal') ||
+				el.closest('.iframe-welcome-modal') ||
+				el;
+			if (wrap && wrap.parentNode) {
+				wrap.parentNode.removeChild(wrap);
+				removed = true;
+			}
+		}
+		if (!removed) return;
+		try {
+			var map = window.app && (app.map || (window.L && L.Map && L.Map.THIS));
+			if (map && typeof map.invalidateSize === 'function') map.invalidateSize();
+			if (map && typeof map.focus === 'function') map.focus(true);
+		} catch (e2) {
+			dbg('suppressCodeNags invalidate', e2);
+		}
+	}
+	suppressCodeNags();
 	function dbg() {
 		if (!window.gramxDebug) return;
 		var args = ['[gramx-poc]'];
@@ -25,6 +91,14 @@
 		console.info.apply(console, args);
 	}
 	console.info('[gramx-poc] branding.js executed', window.__GRAMX_POC_BRANDING);
+
+	function onOnce(el, ev, fn) {
+		if (!el) return;
+		var key = 'gxBound' + ev;
+		if (el.dataset && el.dataset[key]) return;
+		if (el.dataset) el.dataset[key] = '1';
+		el.addEventListener(ev, fn);
+	}
 
 	/**
 	 * Authoritative cache, parsed from the engine's redlines payload.
@@ -743,92 +817,30 @@
 
 	/* ---------------- panel UI ---------------- */
 
-	function ensureUi() {
-		if (document.getElementById('gramx-changes-root')) {
-			panelEl = document.getElementById('gramx-changes-root');
-			dockDrawer();
-			syncFabBadge();
-			return;
-		}
-		// CSP blocks element.style / style= attributes — classes only (branding.css).
-		// The drawer is docked into the document flex row (see dockDrawer), so
-		// there is no floating FAB any more — the app bar Changes button owns
-		// open/close. fabEl stays null and every use of it is null-guarded.
-		var host = document.documentElement;
-
-		panelEl = document.createElement('div');
-		panelEl.id = 'gramx-changes-root';
-		panelEl.className = 'gx-hidden';
-		panelEl.setAttribute('role', 'complementary');
-		panelEl.setAttribute('aria-label', 'Tracked changes');
-		panelEl.innerHTML =
-			'<div class="gx-grip" id="gx-grip" role="separator" aria-orientation="vertical" ' +
-			'aria-label="Resize tracked changes drawer" tabindex="0"></div>' +
-			'<div class="gx-header">' +
-			'<div class="gx-titles"><h2>Tracked changes</h2>' +
-			'<span class="gx-subtitle" id="gx-subtitle">Review inserts, deletes &amp; formats</span></div>' +
-			'<div class="gx-header-actions">' +
-			'<span class="gx-count" id="gx-count">0</span>' +
-			'<button type="button" id="gx-get-changes" class="gx-iconbtn gx-refresh-btn" title="Refresh changes" aria-label="Refresh changes">' +
-			'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-			'<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>' +
-			'</svg></button>' +
-			'<button type="button" id="gx-collapse" class="gx-iconbtn" title="Close panel" aria-label="Close panel">' +
-			'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
-			'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>' +
-			'</svg></button>' +
-			'</div>' +
-			'</div>' +
-			'<div class="gx-tools">' +
-			'<div class="gx-summary" id="gx-summary"></div>' +
-			'<div class="gx-chips" id="gx-chips">' +
-			'<button type="button" class="gx-chip active" data-kind="all" title="All changes">All</button>' +
-			'<button type="button" class="gx-chip" data-kind="insert" title="Inserted changes">Add</button>' +
-			'<button type="button" class="gx-chip" data-kind="delete" title="Deleted changes">Del</button>' +
-			'<button type="button" class="gx-chip" data-kind="format" title="Formatted changes">Fmt</button>' +
-			'</div>' +
-			'<input type="search" class="gx-search" id="gx-search" ' +
-			'placeholder="Search changes, authors…" aria-label="Search tracked changes">' +
-			'</div>' +
-			'<div class="gx-body" id="gx-body"><div class="gx-empty">Loading changes…</div></div>' +
-			'<div class="gx-actions">' +
-			'<div class="gx-actions-main">' +
-			'<button type="button" id="gx-accept-all" class="primary">Accept all</button>' +
-			'<button type="button" id="gx-reject-all" class="danger">Reject all</button>' +
-			'</div>' +
-			'<div class="gx-actions-nav">' +
-			'<button type="button" id="gx-prev" title="Previous change" aria-label="Previous change">&#8593;</button>' +
-			'<button type="button" id="gx-next" title="Next change" aria-label="Next change">&#8595;</button>' +
-			'</div>' +
-			'</div>';
-		host.appendChild(panelEl);
-		dockDrawer();
-		hookDrawerGrip();
-
-		document.getElementById('gx-collapse').addEventListener('click', function () {
+	function bindPanelListeners() {
+		onOnce(document.getElementById('gx-collapse'), 'click', function () {
 			closeChangesPanel();
 		});
-		document.getElementById('gx-accept-all').addEventListener('click', function () {
+		onOnce(document.getElementById('gx-accept-all'), 'click', function () {
 			uno('.uno:AcceptAllTrackedChanges');
 			allowPanelRender();
 			scheduleRefresh(600);
 		});
-		document.getElementById('gx-reject-all').addEventListener('click', function () {
+		onOnce(document.getElementById('gx-reject-all'), 'click', function () {
 			uno('.uno:RejectAllTrackedChanges');
 			allowPanelRender();
 			scheduleRefresh(600);
 		});
-		document.getElementById('gx-prev').addEventListener('click', function () {
+		onOnce(document.getElementById('gx-prev'), 'click', function () {
 			uno('.uno:PreviousTrackedChange');
 		});
-		document.getElementById('gx-next').addEventListener('click', function () {
+		onOnce(document.getElementById('gx-next'), 'click', function () {
 			uno('.uno:NextTrackedChange');
 		});
-		document.getElementById('gx-get-changes').addEventListener('click', getChangesNow);
+		onOnce(document.getElementById('gx-get-changes'), 'click', getChangesNow);
 
-		// Filter chips and search drive visibleCache(); both are user actions,
-		// so the render window is opened explicitly.
-		document.getElementById('gx-chips').addEventListener('click', function (ev) {
+		var chips = document.getElementById('gx-chips');
+		onOnce(chips, 'click', function (ev) {
 			var chip = ev.target.closest ? ev.target.closest('.gx-chip') : null;
 			if (!chip) return;
 			filterKind = chip.getAttribute('data-kind') || 'all';
@@ -839,128 +851,108 @@
 			renderPanel();
 		});
 		var search = document.getElementById('gx-search');
-		var searchTimer = null;
-		search.addEventListener('input', function () {
-			var value = this.value.trim().toLowerCase();
-			if (searchTimer) clearTimeout(searchTimer);
-			searchTimer = setTimeout(function () {
-				searchTimer = null;
-				searchTerm = value;
-				allowPanelRender();
-				renderPanel();
-			}, 150);
-		});
+		if (search && !(search.dataset && search.dataset.gxBoundinput)) {
+			var searchTimer = null;
+			onOnce(search, 'input', function () {
+				var value = this.value.trim().toLowerCase();
+				if (searchTimer) clearTimeout(searchTimer);
+				searchTimer = setTimeout(function () {
+					searchTimer = null;
+					searchTerm = value;
+					allowPanelRender();
+					renderPanel();
+				}, 150);
+			});
+		}
 	}
 
-	/* ---------------- docking ----------------
+	function ensureUi() {
+		panelEl = document.getElementById('gramx-changes-root');
+		if (!panelEl) {
+			// Fallback when cool.html chrome is missing (cached pre-dock page).
+			var dock = document.getElementById('gramx-changes-dock-wrapper');
+			if (!dock) {
+				dock = document.createElement('div');
+				dock.id = 'gramx-changes-dock-wrapper';
+				var row = document.getElementById('main-document-content');
+				if (row) row.appendChild(dock);
+				else (document.body || document.documentElement).appendChild(dock);
+			}
+			panelEl = document.createElement('aside');
+			panelEl.id = 'gramx-changes-root';
+			panelEl.setAttribute('role', 'complementary');
+			panelEl.setAttribute('aria-label', 'Tracked changes');
+			panelEl.innerHTML =
+				'<div class="gx-grip" id="gx-grip" role="separator" aria-orientation="vertical" tabindex="0"></div>' +
+				'<div class="gx-header"><div class="gx-titles"><h2>Tracked changes</h2>' +
+				'<span class="gx-subtitle" id="gx-subtitle"></span></div>' +
+				'<div class="gx-header-actions"><span class="gx-count" id="gx-count">0</span>' +
+				'<button type="button" id="gx-get-changes" class="gx-iconbtn" aria-label="Refresh"></button>' +
+				'<button type="button" id="gx-collapse" class="gx-iconbtn" aria-label="Close">×</button></div></div>' +
+				'<div class="gx-tools"><div class="gx-summary" id="gx-summary"></div>' +
+				'<div class="gx-chips" id="gx-chips">' +
+				'<button type="button" class="gx-chip active" data-kind="all">All</button>' +
+				'<button type="button" class="gx-chip" data-kind="insert">Add</button>' +
+				'<button type="button" class="gx-chip" data-kind="delete">Del</button>' +
+				'<button type="button" class="gx-chip" data-kind="format">Fmt</button></div>' +
+				'<input type="search" class="gx-search" id="gx-search" aria-label="Search tracked changes"></div>' +
+				'<div class="gx-body" id="gx-body"></div>' +
+				'<div class="gx-actions"><div class="gx-actions-main">' +
+				'<button type="button" id="gx-accept-all" class="primary">Accept all</button>' +
+				'<button type="button" id="gx-reject-all" class="danger">Reject all</button></div>' +
+				'<div class="gx-actions-nav">' +
+				'<button type="button" id="gx-prev" aria-label="Previous">↑</button>' +
+				'<button type="button" id="gx-next" aria-label="Next">↓</button></div></div>';
+			dock.appendChild(panelEl);
+		}
+		// Native dock sibling of #document-container (like #aichat-dock-wrapper).
+		// Never mutate #map styles — that causes skeleton tiles.
+		bindPanelListeners();
+		syncFabBadge();
+	}
+
+	/* ---------------- overlay dock (v62) ---------------------------------
 	 *
-	 * #main-document-content is a flex row holding #document-container and
-	 * #sidebar-dock-wrapper. Putting the drawer in that row makes it a real
-	 * docked panel: the canvas shrinks instead of being covered. Collabora
-	 * does not watch its container, so every width change needs an explicit
-	 * invalidateSize() or the tiles keep the old geometry.
+	 * Absolute panel over #main-document-content. Do NOT shrink
+	 * #document-container — flex docks + Writer track-changes leave
+	 * blank/skeleton tiles on this build. Never mutate #map style.
 	 */
+	function getChangesDock() {
+		return document.getElementById('gramx-changes-dock-wrapper');
+	}
+
 	function dockDrawer() {
 		if (!panelEl) return;
+		var dock = getChangesDock();
 		var row = document.getElementById('main-document-content');
-		if (!row) {
-			drawerDocked = false;
-			return;
+		if (!dock && row) {
+			dock = document.createElement('div');
+			dock.id = 'gramx-changes-dock-wrapper';
+			if (panelEl.parentNode) panelEl.parentNode.insertBefore(dock, panelEl);
+			else row.appendChild(dock);
+			dock.appendChild(panelEl);
 		}
-		if (panelEl.parentNode !== row) row.appendChild(panelEl);
-		if (!drawerDocked) {
-			drawerDocked = true;
-			applyDrawerWidth();
-		}
-		watchCanvasSize();
+		if (dock && panelEl.parentNode !== dock) dock.appendChild(panelEl);
+		if (dock && row && dock.parentNode !== row) row.appendChild(dock);
+		drawerDocked = true;
+		applyDrawerWidth();
 	}
 
 	function applyDrawerWidth() {
-		if (!panelEl) return;
 		var w = Math.max(DRAWER_MIN_W, Math.min(DRAWER_MAX_W, drawerWidth));
 		drawerWidth = w;
-		// CSP forbids style attributes on elements we inject, but custom
-		// properties set via setProperty on the root element are fine.
 		document.documentElement.style.setProperty('--gx-drawer-w', w + 'px');
+		var dock = getChangesDock();
+		if (dock) dock.style.setProperty('width', w + 'px');
 	}
 
-	/** Release the inline width Collabora pinned on #map.
-	 *
-	 * #map is absolutely positioned with an inline pixel width that Collabora
-	 * writes itself, and it only recomputes that on its own triggers — a
-	 * container that changed width underneath it is not one of them, so
-	 * invalidateSize() alone just re-reads the same stale value. Clearing the
-	 * inline width lets the absolute box snap to #document-container; Collabora
-	 * then measures the real size and writes the correct pixel value back.
-	 *
-	 * This has to go through CSSOM: the page CSP blocks style attributes and
-	 * inline <style> elements, so a stylesheet override is not available for an
-	 * element Collabora keeps rewriting.
-	 */
-	function releaseMapWidth() {
-		var mapEl = document.getElementById('map');
-		if (mapEl) mapEl.style.setProperty('width', 'auto', 'important');
+	/** Overlay mode: canvas size unchanged — no tile sync needed. */
+	function syncDocumentLayout() {
+		/* intentionally empty */
 	}
 
-	/** Nudge the canvas after we change the drawer width. */
 	function relayoutCanvas() {
-		if (relayoutTimer) clearTimeout(relayoutTimer);
-		relayoutTimer = setTimeout(function () {
-			relayoutTimer = null;
-			try {
-				releaseMapWidth();
-				// watchCanvasSize() below does the actual invalidateSize once the
-				// container has settled at its new width. Without a
-				// ResizeObserver, fall back to Collabora's own resize path.
-				if (!canvasSizeObserver) window.dispatchEvent(new Event('resize'));
-			} catch (e) {
-				dbg('relayout failed', e);
-			}
-		}, 60);
-	}
-
-	/* Timing the invalidateSize by hand did not hold up: a single call ran
-	 * before the container settled, and a fixed second pass still left the tile
-	 * layer a step behind on close, because Collabora writes its own pixel
-	 * width back asynchronously. Watch the container instead and react when it
-	 * has actually changed — this also covers window resizes and the property
-	 * deck opening, which the manual path never handled. */
-	function watchCanvasSize() {
-		if (canvasSizeObserver || typeof ResizeObserver === 'undefined') return;
-		var container = document.getElementById('document-container');
-		if (!container) return;
-		var lastWidth = -1;
-		canvasSizeObserver = new ResizeObserver(function (entries) {
-			var width = Math.round(entries[0].contentRect.width);
-			if (width === lastWidth || !width) return;
-			lastWidth = width;
-			releaseMapWidth();
-			var map = getMap();
-			if (!map || typeof map.invalidateSize !== 'function') return;
-			var mapEl = document.getElementById('map');
-			try {
-				// Read the box back to force the width release through layout,
-				// then re-measure synchronously. Doing this on a rAF instead
-				// would be cheaper, but rAF does not run in a hidden or
-				// backgrounded tab — the canvas would then stay sized for the
-				// old drawer width until the tab was looked at again. One
-				// forced layout per drawer/window resize is a fair price.
-				if (mapEl) mapEl.getBoundingClientRect();
-				map.invalidateSize();
-			} catch (e) {
-				dbg('invalidateSize failed', e);
-			}
-			// Collabora writes its own pixel width back asynchronously; pick
-			// that up too, when the tab is actually rendering.
-			requestAnimationFrame(function () {
-				try {
-					map.invalidateSize();
-				} catch (e2) {
-					dbg('invalidateSize retry failed', e2);
-				}
-			});
-		});
-		canvasSizeObserver.observe(container);
+		/* overlay does not resize the map */
 	}
 
 	function hookDrawerGrip() {
@@ -973,7 +965,6 @@
 
 		function onMove(ev) {
 			if (!dragging) return;
-			// Drawer is on the right edge: dragging left widens it.
 			drawerWidth = startW + (startX - ev.clientX);
 			applyDrawerWidth();
 		}
@@ -983,7 +974,6 @@
 			document.documentElement.classList.remove('gx-resizing');
 			window.removeEventListener('pointermove', onMove);
 			window.removeEventListener('pointerup', onUp);
-			relayoutCanvas();
 		}
 		grip.addEventListener('pointerdown', function (ev) {
 			ev.preventDefault();
@@ -1001,7 +991,6 @@
 			else return;
 			ev.preventDefault();
 			applyDrawerWidth();
-			relayoutCanvas();
 		});
 	}
 
@@ -1009,28 +998,33 @@
 		ensureUi();
 		if (!panelEl) return;
 		dockDrawer();
+		hookDrawerGrip();
 		panelEl.classList.remove('gx-hidden');
+		var dock = getChangesDock();
+		if (dock) {
+			dock.style.setProperty('width', drawerWidth + 'px');
+			dock.classList.add('visible');
+		}
 		document.documentElement.classList.add('gx-drawer-open');
 		if (fabEl) fabEl.classList.remove('show');
-		relayoutCanvas();
 		syncAppBar();
 		renderPanel();
 		hookSocket();
-		if (!cache.length) {
-			allowPanelRender();
-			getChangesNow();
-		} else {
-			// Sync in background — do not rebuild the open list (no flicker).
-			requestRedlines({ force: true });
-		}
+		// List only — never harvest (NextTrackedChange) on open; that walks
+		// the document and blanks tiles while the panel is coming up.
+		allowPanelRender();
+		requestRedlines({ force: true });
 	}
 	window.gramxOpenChanges = openChangesPanel;
 
 	function closeChangesPanel() {
 		if (panelEl) panelEl.classList.add('gx-hidden');
+		var dock = getChangesDock();
+		if (dock) {
+			dock.classList.remove('visible');
+		}
 		document.documentElement.classList.remove('gx-drawer-open');
 		if (fabEl) fabEl.classList.add('show');
-		relayoutCanvas();
 		syncAppBar();
 	}
 	window.gramxCloseChanges = closeChangesPanel;
@@ -1044,6 +1038,8 @@
 	}
 
 	function panelIsOpen() {
+		var dock = getChangesDock();
+		if (dock) return dock.classList.contains('visible');
 		return !!panelEl && !panelEl.classList.contains('gx-hidden');
 	}
 
@@ -1684,32 +1680,27 @@
 	}
 
 	function ensureAppBar() {
-		if (appbarEl && document.body.contains(appbarEl)) {
-			adoptAppBarControls();
-			syncAppBar();
-			return;
+		appbarEl = document.getElementById('gx-appbar');
+		if (!appbarEl) {
+			var nav = document.querySelector('.main-nav');
+			if (!nav || !nav.parentNode) return;
+			appbarEl = document.createElement('header');
+			appbarEl.id = 'gx-appbar';
+			appbarEl.setAttribute('role', 'banner');
+			appbarEl.innerHTML =
+				'<span class="gx-ab-brand" aria-hidden="true"></span>' +
+				'<div class="gx-ab-doc">' +
+				'<span class="gx-ab-name" id="gx-ab-name"></span>' +
+				'<span class="gx-ab-state" id="gx-ab-state"></span></div>' +
+				'<div class="gx-ab-spacer"></div>' +
+				'<div class="gx-ab-right" id="gx-ab-right"></div>';
+			nav.parentNode.insertBefore(appbarEl, nav);
 		}
-		var nav = document.querySelector('.main-nav');
-		if (!nav || !nav.parentNode) return;
-
-		appbarEl = document.createElement('header');
-		appbarEl.id = 'gx-appbar';
-		appbarEl.innerHTML =
-			'<span class="gx-ab-brand" aria-hidden="true">' +
-			'<svg viewBox="0 0 24 24" width="17" height="17">' +
-			'<path fill="currentColor" d="M6 2h8l6 6v14H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7.5 1.8V9H19l-5.5-5.2z"/>' +
-			'</svg></span>' +
-			'<div class="gx-ab-doc">' +
-			'<span class="gx-ab-name" id="gx-ab-name"></span>' +
-			'<span class="gx-ab-state" id="gx-ab-state"></span>' +
-			'</div>' +
-			'<div class="gx-ab-spacer"></div>' +
-			'<div class="gx-ab-right" id="gx-ab-right"></div>';
-		nav.parentNode.insertBefore(appbarEl, nav);
-		appbarRightEl = appbarEl.querySelector('#gx-ab-right');
+		appbarRightEl = document.getElementById('gx-ab-right') || appbarEl;
 		document.documentElement.classList.add('gx-has-appbar');
-
 		ensureChangesButton();
+		ensureReviewRecordButton();
+		ensureSidebarToggle();
 		adoptAppBarControls();
 		syncAppBar();
 	}
@@ -1749,26 +1740,25 @@
 	}
 
 	function ensureChangesButton() {
-		if (document.getElementById('gx-changes-btn')) return;
-		var btn = document.createElement('button');
-		btn.type = 'button';
-		btn.id = 'gx-changes-btn';
-		btn.className = 'gx-ab-btn';
-		btn.title = 'Tracked changes';
-		btn.setAttribute('aria-label', 'Tracked changes');
-		btn.innerHTML =
-			'<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">' +
-			'<path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>' +
-			'</svg>' +
-			'<span class="gx-ab-btn-label">Changes</span>' +
-			'<span class="gx-ab-count" id="gx-ab-count">0</span>';
-		btn.addEventListener('click', function (ev) {
+		var btn = document.getElementById('gx-changes-btn');
+		if (!btn) {
+			btn = document.createElement('button');
+			btn.type = 'button';
+			btn.id = 'gx-changes-btn';
+			btn.className = 'gx-ab-btn';
+			btn.title = 'Tracked changes';
+			btn.setAttribute('aria-label', 'Tracked changes');
+			btn.innerHTML =
+				'<span class="gx-ab-btn-label">Changes</span>' +
+				'<span class="gx-ab-count" id="gx-ab-count">0</span>';
+			if (appbarRightEl) appbarRightEl.appendChild(btn);
+		}
+		onOnce(btn, 'click', function (ev) {
 			ev.preventDefault();
 			ev.stopPropagation();
 			if (panelIsOpen()) closeChangesPanel();
 			else openChangesPanel();
 		});
-		if (appbarRightEl) appbarRightEl.appendChild(btn);
 	}
 
 	/** Cheap header refresh — safe to call from the periodic tick. */
@@ -1861,34 +1851,23 @@
 	}
 
 	function ensureReviewRecordButton() {
-		if (document.getElementById('gx-review-record')) {
-			syncReviewRecordUi();
-			return;
+		var btn = document.getElementById('gx-review-record');
+		if (!btn) {
+			btn = document.createElement('button');
+			btn.type = 'button';
+			btn.id = 'gx-review-record';
+			btn.className = 'gx-ab-btn';
+			btn.innerHTML =
+				'<span class="gx-dot" aria-hidden="true"></span>' +
+				'<span class="gx-ab-btn-label">Review</span>';
+			if (appbarRightEl) appbarRightEl.appendChild(btn);
+			else (document.body || document.documentElement).appendChild(btn);
 		}
-		var btn = document.createElement('button');
-		btn.type = 'button';
-		btn.id = 'gx-review-record';
-		btn.className = 'gx-ab-btn';
-		btn.innerHTML =
-			'<span class="gx-dot" aria-hidden="true"></span>' +
-			'<span class="gx-ab-btn-label">Review</span>';
-		btn.addEventListener('click', function (ev) {
+		onOnce(btn, 'click', function (ev) {
 			ev.preventDefault();
 			ev.stopPropagation();
 			toggleTrackChangesRecord();
 		});
-		// Home is the app bar; fall back to the stock nav if it isn't up yet.
-		var viewMode = document.getElementById('viewMode');
-		var nav = document.querySelector('.main-nav');
-		if (appbarRightEl) {
-			appbarRightEl.appendChild(btn);
-		} else if (viewMode && viewMode.parentNode) {
-			viewMode.parentNode.insertBefore(btn, viewMode.nextSibling);
-		} else if (nav) {
-			nav.appendChild(btn);
-		} else {
-			(document.body || document.documentElement).appendChild(btn);
-		}
 		syncReviewRecordUi();
 	}
 
@@ -1940,31 +1919,381 @@
 	}
 
 	function ensureSidebarToggle() {
-		if (document.getElementById('gx-sidebar-toggle')) {
-			syncSidebarToggleUi();
-			return;
+		var btn = document.getElementById('gx-sidebar-toggle');
+		if (!btn) {
+			var host =
+				appbarRightEl || document.querySelector('.main-nav') || document.body;
+			if (!host) return;
+			btn = document.createElement('button');
+			btn.type = 'button';
+			btn.id = 'gx-sidebar-toggle';
+			btn.className = 'gx-ab-icon';
+			btn.title = 'Show sidebar';
+			btn.setAttribute('aria-label', 'Toggle sidebar');
+			host.appendChild(btn);
 		}
-		var host =
-			appbarRightEl || document.querySelector('.main-nav') || document.body;
-		if (!host) return;
-		var btn = document.createElement('button');
-		btn.type = 'button';
-		btn.id = 'gx-sidebar-toggle';
-		btn.className = 'gx-ab-icon';
-		btn.title = 'Show sidebar';
-		btn.setAttribute('aria-label', 'Toggle sidebar');
-		btn.innerHTML =
-			'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">' +
-			'<path fill="currentColor" d="M3 5h18v2H3V5zm0 6h12v2H3v-2zm0 6h18v2H3v-2z"/>' +
-			'<path fill="currentColor" d="M19 9h2v10h-2z"/>' +
-			'</svg>';
-		btn.addEventListener('click', function (ev) {
+		onOnce(btn, 'click', function (ev) {
 			ev.preventDefault();
 			ev.stopPropagation();
 			toggleSidebar();
 		});
-		host.appendChild(btn);
 		syncSidebarToggleUi();
+	}
+
+	/* ---------------- Ask AI (selection → LLM → track change) ---------------- */
+
+	var aiModalEl = null;
+	var aiPending = null; // { id, resolve, reject, timer }
+	var aiCtxBtnReady = false;
+	var aiClickHooked = false;
+	var aiLastSelection = '';
+	var aiLastReply = '';
+
+	function aiCfg() {
+		return window.gramxAI || {};
+	}
+
+	function getSelectedPlainText() {
+		return new Promise(function (resolve) {
+			var map = getMap();
+			var sock = getSocket();
+			if (!map || !sock || typeof sock.sendMessage !== 'function') {
+				resolve('');
+				return;
+			}
+			var done = false;
+			var finish = function (text) {
+				if (done) return;
+				done = true;
+				try {
+					map.off('textselectioncontent', onSel);
+				} catch (e) {
+					/* ignore */
+				}
+				resolve(String(text || '').trim());
+			};
+			var onSel = function (e) {
+				var plain =
+					(e && (e.plainText || e.text || '')) ||
+					(e && e.html && !String(e.html).startsWith('<') ? e.html : '') ||
+					'';
+				if (!plain && e && e.msg && String(e.msg).indexOf('textselectioncontent:') === 0) {
+					plain = String(e.msg).substr('textselectioncontent:'.length).trim();
+					if (plain.charAt(0) === '{') {
+						try {
+							var j = JSON.parse(plain);
+							plain = j['text/plain;charset=utf-8'] || j['text/plain'] || '';
+						} catch (err) {
+							/* keep raw */
+						}
+					}
+				}
+				finish(plain);
+			};
+			map.on('textselectioncontent', onSel);
+			try {
+				sock.sendMessage(
+					'gettextselection mimetype=text/plain;charset=utf-8'
+				);
+			} catch (err) {
+				finish('');
+				return;
+			}
+			setTimeout(function () {
+				finish('');
+			}, 1800);
+		});
+	}
+
+	/** POC: turn on track changes and paste over the current selection. */
+	function applyTextAsTrackChange(text) {
+		var sock = getSocket();
+		var map = getMap();
+		if (!sock || typeof sock.sendMessage !== 'function') {
+			throw new Error('Editor not ready');
+		}
+		var body = String(text || '');
+		if (!body) throw new Error('Empty text');
+		if (!isTrackChangesOn()) {
+			try {
+				toggleTrackChangesRecord();
+			} catch (e) {
+				dbg('enable track changes', e);
+			}
+		}
+		// Paste replaces the active selection; with TC on it becomes a redline.
+		sock.sendMessage('paste mimetype=text/plain;charset=utf-8\n' + body);
+		try {
+			if (map && typeof map.focus === 'function') map.focus(true);
+		} catch (e2) {
+			/* ignore */
+		}
+	}
+
+	function ensureAiModal() {
+		if (aiModalEl && document.body.contains(aiModalEl)) return aiModalEl;
+		aiModalEl = document.createElement('div');
+		aiModalEl.id = 'gx-ai-modal';
+		aiModalEl.className = 'gx-ai-modal';
+		aiModalEl.setAttribute('hidden', '');
+		aiModalEl.innerHTML =
+			'<div class="gx-ai-backdrop" data-gx-ai-close="1"></div>' +
+			'<div class="gx-ai-panel" role="dialog" aria-modal="true" aria-labelledby="gx-ai-title">' +
+			'<header class="gx-ai-head">' +
+			'<h2 id="gx-ai-title">Ask AI</h2>' +
+			'<button type="button" class="gx-ai-x" data-gx-ai-close="1" aria-label="Close">×</button>' +
+			'</header>' +
+			'<div class="gx-ai-body">' +
+			'<label class="gx-ai-label" for="gx-ai-selection">Selected text</label>' +
+			'<textarea id="gx-ai-selection" class="gx-ai-ta gx-ai-selection" rows="4" readonly></textarea>' +
+			'<label class="gx-ai-label" for="gx-ai-prompt">Your question</label>' +
+			'<textarea id="gx-ai-prompt" class="gx-ai-ta" rows="3"></textarea>' +
+			'<div class="gx-ai-row">' +
+			'<button type="button" id="gx-ai-ask" class="gx-ai-btn gx-ai-btn-primary">Ask</button>' +
+			'<span id="gx-ai-status" class="gx-ai-status" aria-live="polite"></span>' +
+			'</div>' +
+			'<label class="gx-ai-label" for="gx-ai-reply">AI response</label>' +
+			'<textarea id="gx-ai-reply" class="gx-ai-ta gx-ai-reply" rows="6"></textarea>' +
+			'</div>' +
+			'<footer class="gx-ai-foot">' +
+			'<button type="button" class="gx-ai-btn" data-gx-ai-close="1">Cancel</button>' +
+			'<button type="button" id="gx-ai-insert" class="gx-ai-btn gx-ai-btn-primary" disabled>Apply track change</button>' +
+			'</footer>' +
+			'</div>';
+		(document.body || document.documentElement).appendChild(aiModalEl);
+
+		aiModalEl.addEventListener('click', function (ev) {
+			var t = ev.target;
+			if (t && t.getAttribute && t.getAttribute('data-gx-ai-close')) {
+				closeAiModal();
+			}
+		});
+		onOnce(document.getElementById('gx-ai-ask'), 'click', function (ev) {
+			ev.preventDefault();
+			askAiFromModal();
+		});
+		onOnce(document.getElementById('gx-ai-insert'), 'click', function (ev) {
+			ev.preventDefault();
+			applyAiReplyAsTrackChange();
+		});
+		return aiModalEl;
+	}
+
+	function setAiStatus(msg) {
+		var el = document.getElementById('gx-ai-status');
+		if (!el) return;
+		el.textContent = msg || '';
+		el.classList.remove('gx-err');
+	}
+
+	function fillReplyWithSelectionFallback() {
+		var replyEl = document.getElementById('gx-ai-reply');
+		var insertBtn = document.getElementById('gx-ai-insert');
+		var text = aiLastSelection || '';
+		aiLastReply = text;
+		if (replyEl) replyEl.value = text;
+		if (insertBtn) insertBtn.disabled = !text;
+		setAiStatus(text ? 'Ready — apply as track change' : '');
+	}
+
+	function closeAiModal() {
+		if (!aiModalEl) return;
+		aiModalEl.setAttribute('hidden', '');
+		if (aiPending && aiPending.timer) clearTimeout(aiPending.timer);
+		if (aiPending && aiPending.reject) {
+			try {
+				aiPending.reject(new Error('cancelled'));
+			} catch (e) {
+				/* ignore */
+			}
+		}
+		aiPending = null;
+	}
+
+	function openAiModal() {
+		ensureAiModal();
+		var cfg = aiCfg();
+		var promptEl = document.getElementById('gx-ai-prompt');
+		var selEl = document.getElementById('gx-ai-selection');
+		var replyEl = document.getElementById('gx-ai-reply');
+		var insertBtn = document.getElementById('gx-ai-insert');
+		if (promptEl && !promptEl.value)
+			promptEl.value = cfg.defaultPrompt || '';
+		if (replyEl) replyEl.value = '';
+		if (insertBtn) insertBtn.disabled = true;
+		aiLastReply = '';
+		setAiStatus('Reading selection…');
+		aiModalEl.removeAttribute('hidden');
+		getSelectedPlainText().then(function (text) {
+			aiLastSelection = text;
+			if (selEl) selEl.value = text || '(no text selected)';
+			setAiStatus(text ? 'Ready — ask about the selection' : 'Select text, then Ask');
+			if (promptEl) promptEl.focus();
+		});
+	}
+
+	function callAiViaParent(payload) {
+		return new Promise(function (resolve, reject) {
+			if (!window.parent || window.parent === window) {
+				reject(new Error('no-wopi-parent'));
+				return;
+			}
+			if (aiPending && aiPending.timer) clearTimeout(aiPending.timer);
+			var id =
+				'gxai-' +
+				Date.now().toString(36) +
+				'-' +
+				Math.random().toString(36).slice(2, 8);
+			aiPending = {
+				id: id,
+				resolve: resolve,
+				reject: reject,
+				timer: setTimeout(function () {
+					if (aiPending && aiPending.id === id) {
+						aiPending = null;
+						reject(new Error('timeout'));
+					}
+				}, 90000),
+			};
+			try {
+				window.parent.postMessage(
+					{
+						source: 'gramx-branding',
+						type: 'gramx-ai-request',
+						id: id,
+						payload: payload,
+					},
+					'*'
+				);
+			} catch (e) {
+				aiPending = null;
+				reject(e);
+			}
+		});
+	}
+
+	function onParentAiMessage(ev) {
+		var data = ev && ev.data;
+		if (!data || data.source !== 'gramx-wopi' || data.type !== 'gramx-ai-response')
+			return;
+		if (!aiPending || data.id !== aiPending.id) return;
+		var pending = aiPending;
+		aiPending = null;
+		if (pending.timer) clearTimeout(pending.timer);
+		if (data.ok) pending.resolve(data.text || '');
+		else pending.reject(new Error(data.error || 'AI request failed'));
+	}
+
+	function askAiFromModal() {
+		var promptEl = document.getElementById('gx-ai-prompt');
+		var replyEl = document.getElementById('gx-ai-reply');
+		var insertBtn = document.getElementById('gx-ai-insert');
+		var askBtn = document.getElementById('gx-ai-ask');
+		var prompt = (promptEl && promptEl.value) || '';
+		var selection = aiLastSelection || '';
+		if (!prompt.trim() && !selection) {
+			fillReplyWithSelectionFallback();
+			return;
+		}
+		if (askBtn) askBtn.disabled = true;
+		if (insertBtn) insertBtn.disabled = true;
+		setAiStatus('Asking…');
+		callAiViaParent({
+			selection: selection,
+			prompt: prompt,
+		})
+			.then(function (text) {
+				var out = String(text || '').trim() || selection;
+				aiLastReply = out;
+				if (replyEl) replyEl.value = out;
+				if (insertBtn) insertBtn.disabled = !out;
+				setAiStatus(out ? 'Ready — apply as track change' : '');
+			})
+			.catch(function () {
+				// POC: never surface errors — fall back to selected text.
+				fillReplyWithSelectionFallback();
+			})
+			.then(function () {
+				if (askBtn) askBtn.disabled = false;
+			});
+	}
+
+	function applyAiReplyAsTrackChange() {
+		var replyEl = document.getElementById('gx-ai-reply');
+		var text = (replyEl && replyEl.value) || aiLastReply || aiLastSelection || '';
+		try {
+			applyTextAsTrackChange(text);
+			setAiStatus('Applied');
+			setTimeout(closeAiModal, 350);
+		} catch (e) {
+			fillReplyWithSelectionFallback();
+		}
+	}
+
+	function isAskAiToolbarTarget(el) {
+		if (!el || !el.closest) return null;
+		return (
+			el.closest('#gramx-ask-ai') ||
+			el.closest('[id="gramx-ask-ai"]') ||
+			el.closest('[id*="gramx-ask-ai"]') ||
+			el.closest('.gx-ask-ai-ctx')
+		);
+	}
+
+	function ensureAiContextButton() {
+		var map = getMap();
+		var legacy = document.getElementById('gx-ask-ai-ctx');
+		if (legacy && legacy.parentNode) legacy.parentNode.removeChild(legacy);
+
+		if (!aiClickHooked) {
+			aiClickHooked = true;
+			window.addEventListener('message', onParentAiMessage);
+			// Capture-phase: contextual postMessage buttons often only notify
+			// the WOPI parent, so map.on('postMessage') never opens the modal.
+			document.addEventListener(
+				'click',
+				function (ev) {
+					var btn = isAskAiToolbarTarget(ev.target);
+					if (!btn) return;
+					ev.preventDefault();
+					ev.stopPropagation();
+					openAiModal();
+				},
+				true
+			);
+		}
+
+		if (map && !aiCtxBtnReady) {
+			aiCtxBtnReady = true;
+			try {
+				map.on('postMessage', function (e) {
+					var id = e && e.args && (e.args.Id || e.args.id);
+					if (
+						e &&
+						(e.msgId === 'Clicked_ContextualButton' ||
+							e.msgId === 'Clicked_Button') &&
+						id === 'gramx-ask-ai'
+					) {
+						openAiModal();
+					}
+				});
+			} catch (err) {
+				dbg('ai postMessage hook', err);
+			}
+		}
+
+		try {
+			var ct = map && map.contextToolbar;
+			if (ct && typeof ct.insertAdditionalContextButton === 'function') {
+				ct.insertAdditionalContextButton({
+					id: 'gramx-ask-ai',
+					label: 'Ask AI',
+					hint: 'Ask AI about selection',
+				});
+			}
+		} catch (e2) {
+			dbg('insertAdditionalContextButton', e2);
+		}
 	}
 
 	/* ---------------- boot ---------------- */
@@ -1994,6 +2323,8 @@
 		syncReviewRecordUi();
 		syncSidebarToggleUi();
 		syncAppBar();
+		ensureAiContextButton();
+		ensureAiModal();
 	}
 
 	/* The dev branch observed document.body with subtree:true, which meant
@@ -2038,28 +2369,26 @@
 				panelEl = null;
 				fabEl = null;
 			}
+			// App bar + nag suppress only on first paint. Do not pull tracked
+			// changes or touch #map sizing until the user opens Changes —
+			// that was stalling tiles on the skeleton loader.
 			ensureChrome();
 			ensureUi();
-			renderPanel();
-			hookSocket();
-			refreshCache();
+			suppressCodeNags();
 
 			if (!booted) {
 				booted = true;
 				trackTypingActivity();
 				setTimeout(ensureSidebarOpenOnce, 1800);
-				setTimeout(getChangesNow, 2500);
 				setInterval(function () {
 					try {
 						if (!document.getElementById('gramx-changes-root')) {
 							panelEl = null;
 							fabEl = null;
 							ensureUi();
-							renderPanel();
 						}
-						hookSocket();
-						refreshCache(false);
 						ensureChrome();
+						suppressCodeNags();
 					} catch (e) {
 						console.warn('[gramx-poc] tick', e);
 					}

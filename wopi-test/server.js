@@ -20,10 +20,21 @@ const PORT = Number(process.env.PORT || 8000);
 const FILES_DIR = path.join(__dirname, 'files');
 
 // Where the browser reaches Collabora. Used to build the iframe URL.
+// Online UI (:9980) vs root from-packages A/B (:9981).
 const COLLABORA_PUBLIC = process.env.COLLABORA_PUBLIC || 'http://localhost:9980';
+const COLLABORA_PACKAGES_PUBLIC =
+  process.env.COLLABORA_PACKAGES_PUBLIC || 'http://localhost:9981';
+const COLLABORA_SRC_PUBLIC = process.env.COLLABORA_SRC_PUBLIC || COLLABORA_PUBLIC;
 // How coolwsd (inside Docker) reaches THIS server. Inside the container
 // "localhost" is the container itself, so Docker Desktop's host alias is used.
 const WOPI_PUBLIC = process.env.WOPI_PUBLIC || `http://host.docker.internal:${PORT}`;
+
+// OpenAI-compatible Ask AI proxy (used by branding.js via postMessage bridge).
+const GRAMX_AI_BASE_URL = (
+  process.env.GRAMX_AI_BASE_URL || 'https://api.openai.com/v1'
+).replace(/\/$/, '');
+const GRAMX_AI_API_KEY = process.env.GRAMX_AI_API_KEY || '';
+const GRAMX_AI_MODEL = process.env.GRAMX_AI_MODEL || 'gpt-4o-mini';
 
 const send = (res, code, body, headers = {}) => {
   res.writeHead(code, { 'Cache-Control': 'no-store', ...headers });
@@ -31,6 +42,87 @@ const send = (res, code, body, headers = {}) => {
 };
 const sendJson = (res, code, obj) =>
   send(res, code, JSON.stringify(obj, null, 2), { 'Content-Type': 'application/json' });
+
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => {
+      try {
+        const raw = Buffer.concat(chunks).toString('utf8');
+        resolve(raw ? JSON.parse(raw) : {});
+      } catch (e) {
+        reject(e);
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+async function proxyChatCompletions(body) {
+  if (!GRAMX_AI_API_KEY) {
+    const err = new Error(
+      'Set GRAMX_AI_API_KEY in the environment (see .env.example) and restart WOPI'
+    );
+    err.status = 503;
+    throw err;
+  }
+  const model = GRAMX_AI_MODEL;
+  const selection = String((body && body.selection) || '').trim();
+  const prompt = String((body && body.prompt) || '').trim();
+  const userContent = selection
+    ? `${prompt || 'Review this selection.'}\n\n---\nSelected text:\n${selection}`
+    : prompt || 'Hello';
+
+  const upstream = await fetch(`${GRAMX_AI_BASE_URL}/chat/completions`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${GRAMX_AI_API_KEY}`,
+    },
+    body: JSON.stringify({
+      model,
+      messages: [
+        {
+          role: 'system',
+          content:
+            'You help reviewers comment on document selections. Reply with plain text only — no markdown fences.',
+        },
+        { role: 'user', content: userContent },
+      ],
+      temperature: 0.3,
+    }),
+  });
+
+  const raw = await upstream.text();
+  let data;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    data = null;
+  }
+  if (!upstream.ok) {
+    const msg =
+      (data && data.error && data.error.message) ||
+      raw.slice(0, 400) ||
+      `Upstream HTTP ${upstream.status}`;
+    const err = new Error(msg);
+    err.status = upstream.status;
+    throw err;
+  }
+  const text =
+    data &&
+    data.choices &&
+    data.choices[0] &&
+    data.choices[0].message &&
+    data.choices[0].message.content;
+  if (!text) {
+    const err = new Error('Empty model response');
+    err.status = 502;
+    throw err;
+  }
+  return { text: String(text).trim(), model };
+}
 
 // Reject anything that escapes FILES_DIR (path traversal via ../ or absolute).
 function resolveFile(name) {
@@ -53,7 +145,10 @@ function indexPage() {
     ? files
         .map((f) => {
           const size = fs.statSync(path.join(FILES_DIR, f)).size;
-          return `<li><a href="/edit/${encodeURIComponent(f)}">${f}</a> <small>${size} bytes</small></li>`;
+          const enc = encodeURIComponent(f);
+          return `<li><strong>${f}</strong> <small>${size} bytes</small><br>
+            <a href="/edit/${enc}">online :9980</a>
+            · <a href="/edit-packages/${enc}">packages :9981</a></li>`;
         })
         .join('\n')
     : '<li><em>No files. Drop documents into wopi-test/files/ and reload.</em></li>';
@@ -64,23 +159,72 @@ function indexPage() {
  li{margin:.4rem 0} small{color:#666} code{background:#f4f4f4;padding:.1rem .3rem;border-radius:3px}
 </style>
 <h1>WOPI test host</h1>
-<p>Collabora: <code>${COLLABORA_PUBLIC}</code><br>
+<p>Online (from-source UI): <code>${COLLABORA_PUBLIC}</code><br>
+   Packages (root branding): <code>${COLLABORA_PACKAGES_PUBLIC}</code><br>
    This host, as coolwsd sees it: <code>${WOPI_PUBLIC}</code></p>
+<p>Ask AI proxy: model <code>${GRAMX_AI_MODEL}</code> via <code>${GRAMX_AI_BASE_URL}</code>
+   ${GRAMX_AI_API_KEY ? '(key set)' : '(set <code>GRAMX_AI_API_KEY</code>)'}</p>
 <h2>Documents</h2>
 <ul>${rows}</ul>`;
 }
 
-function editorPage(name) {
+function editorPage(name, collaboraUrl) {
   const wopiSrc = `${WOPI_PUBLIC}/wopi/files/${encodeURIComponent(name)}`;
   const src =
-    `${COLLABORA_PUBLIC}/browser/dist/cool.html` +
+    `${collaboraUrl}/browser/dist/cool.html` +
     `?WOPISrc=${encodeURIComponent(wopiSrc)}&access_token=test-token&lang=en-US`;
   return `<!doctype html><meta charset="utf-8"><title>${name}</title>
 <style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%;display:block}</style>
-<iframe src="${src}" allow="clipboard-read *; clipboard-write *"></iframe>`;
+<iframe id="collabora" src="${src}" allow="clipboard-read *; clipboard-write *"></iframe>
+<script>
+(function () {
+  window.addEventListener('message', async function (ev) {
+    var data = ev && ev.data;
+    if (!data || data.source !== 'gramx-branding' || data.type !== 'gramx-ai-request') return;
+    var frame = document.getElementById('collabora');
+    var reply = function (payload) {
+      if (frame && frame.contentWindow) frame.contentWindow.postMessage(payload, '*');
+    };
+    try {
+      var res = await fetch('/api/ai/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data.payload || {}),
+      });
+      var json = await res.json().catch(function () { return {}; });
+      if (!res.ok) {
+        reply({
+          source: 'gramx-wopi',
+          type: 'gramx-ai-response',
+          id: data.id,
+          ok: false,
+          error: (json && json.error) || ('HTTP ' + res.status),
+        });
+        return;
+      }
+      reply({
+        source: 'gramx-wopi',
+        type: 'gramx-ai-response',
+        id: data.id,
+        ok: true,
+        text: json.text || '',
+        model: json.model || '',
+      });
+    } catch (err) {
+      reply({
+        source: 'gramx-wopi',
+        type: 'gramx-ai-response',
+        id: data.id,
+        ok: false,
+        error: (err && err.message) || String(err),
+      });
+    }
+  });
+})();
+</script>`;
 }
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   const p = decodeURIComponent(url.pathname);
 
@@ -88,10 +232,47 @@ const server = http.createServer((req, res) => {
     return send(res, 200, indexPage(), { 'Content-Type': 'text/html; charset=utf-8' });
   }
 
+  if (p === '/api/ai/chat' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req);
+      const out = await proxyChatCompletions(body);
+      return sendJson(res, 200, out);
+    } catch (e) {
+      const status = e.status || 500;
+      return sendJson(res, status, { error: e.message || String(e) });
+    }
+  }
+
+  if (p === '/api/ai/chat' && req.method === 'OPTIONS') {
+    return send(res, 204, '', {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+    });
+  }
+
+  if (p.startsWith('/edit-src/')) {
+    const name = p.slice('/edit-src/'.length);
+    if (!resolveFile(name) || !fs.existsSync(resolveFile(name))) return send(res, 404, 'no such file');
+    return send(res, 200, editorPage(name, COLLABORA_SRC_PUBLIC), {
+      'Content-Type': 'text/html; charset=utf-8',
+    });
+  }
+
+  if (p.startsWith('/edit-packages/')) {
+    const name = p.slice('/edit-packages/'.length);
+    if (!resolveFile(name) || !fs.existsSync(resolveFile(name))) return send(res, 404, 'no such file');
+    return send(res, 200, editorPage(name, COLLABORA_PACKAGES_PUBLIC), {
+      'Content-Type': 'text/html; charset=utf-8',
+    });
+  }
+
   if (p.startsWith('/edit/')) {
     const name = p.slice('/edit/'.length);
     if (!resolveFile(name) || !fs.existsSync(resolveFile(name))) return send(res, 404, 'no such file');
-    return send(res, 200, editorPage(name), { 'Content-Type': 'text/html; charset=utf-8' });
+    return send(res, 200, editorPage(name, COLLABORA_PUBLIC), {
+      'Content-Type': 'text/html; charset=utf-8',
+    });
   }
 
   // ---- WOPI protocol ----
@@ -123,7 +304,7 @@ const server = http.createServer((req, res) => {
         UserCanNotWriteRelative: true,
         SupportsUpdate: true,
         SupportsLocks: false,
-        PostMessageOrigin: COLLABORA_PUBLIC,
+        PostMessageOrigin: '*',
       });
     }
 
@@ -159,4 +340,9 @@ server.listen(PORT, () => {
   console.log(`  serving:        ${FILES_DIR}`);
   console.log(`  coolwsd sees:   ${WOPI_PUBLIC}`);
   console.log(`  collabora at:   ${COLLABORA_PUBLIC}`);
+  console.log(
+    `  Ask AI:         ${GRAMX_AI_BASE_URL} model=${GRAMX_AI_MODEL} key=${
+      GRAMX_AI_API_KEY ? 'set' : 'MISSING'
+    }`
+  );
 });

@@ -220,32 +220,55 @@ body,
 }
 
 /* ————————————————————————————————————————————————
- * Docked tracked-changes drawer
+ * Tracked-changes dock — ABSOLUTE overlay (v62)
  *
- * A flex child of #main-document-content, so the canvas shrinks rather than
- * being covered. branding.js releases #map's inline width and calls
- * map.invalidateSize() whenever this width changes.
+ * Flex-sibling docks (AI chat / sidebar) shrink #document-container and
+ * Collabora's ResizeObserver path often leaves blank/blurry tiles on Writer
+ * with track-changes. Overlay keeps the map at full width — no #map style
+ * mutation, no invalidateSize, no resize race.
  * ———————————————————————————————————————————————— */
+
+#main-document-content {
+  position: relative;
+}
+
+#gramx-changes-dock-wrapper {
+  display: none;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--gx-drawer-w);
+  max-width: 70vw;
+  z-index: 1100;
+  overflow: hidden;
+  background: var(--gx-drawer-bg);
+  border-inline-start: 1px solid var(--gx-drawer-line);
+  box-shadow: -8px 0 24px rgba(15, 23, 42, 0.08);
+}
+
+#gramx-changes-dock-wrapper.visible {
+  display: block;
+  animation: var(--duration-normal, 0.2s) ease-out appear-from-right;
+}
+
+/* transform-only — does not change flex width during the animation */
+@keyframes appear-from-right {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
 
 #gramx-changes-root {
   position: relative;
-  flex: 0 0 var(--gx-drawer-w);
-  width: var(--gx-drawer-w);
-  max-width: 70vw;
-  align-self: stretch;
+  width: 100%;
+  height: 100%;
   min-height: 0;
   display: flex;
   flex-direction: column;
   background: var(--gx-drawer-bg);
-  border-left: 1px solid var(--gx-drawer-line);
   color: var(--gx-text);
   font-family: var(--gx-font);
   overflow: hidden;
-  z-index: 1100;
-}
-
-#gramx-changes-root.gx-hidden {
-  display: none !important;
 }
 
 /* resize grip on the drawer's inner (left) edge */
@@ -922,9 +945,254 @@ span.cool-annotation-menu:hover {
   background-color: var(--gx-text) !important;
 }
 
+/* Track-change cards: simple check / cross only — keep Collabora hover as-is. */
+.cool-redline-accept-button {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4.5 4.5L19 7'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 15px 15px !important;
+}
+
+.cool-redline-reject-button {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.25' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 14px 14px !important;
+}
+
 /* Breathing room between stacked cards in the sidebar / comment list */
 #sidebar-dock-wrapper .cool-annotation,
 #navigator-dock-wrapper .cool-annotation,
 .mobile-wizard-content .cool-annotation {
   margin-bottom: 10px;
+}
+
+/* CODE welcome + feedback iframes (rating.collaboraonline.com). While visible
+   the map will not consume tiles and the document stays on skeleton bars. */
+.iframe-dialog-modal,
+.iframe-welcome-modal,
+#iframe-feedback,
+iframe[src*="rating.collaboraonline.com"] {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* — Native Collabora chrome we cannot replace in HTML (JS-filled) — */
+
+#toolbar-logo,
+#closebuttonwrapperseparator {
+  display: none !important;
+}
+
+#toolbar-wrapper,
+#toolbar-row,
+#toolbar-up,
+#toolbar-down,
+#formulabar-row,
+#spreadsheet-toolbar {
+  font-family: var(--gx-font) !important;
+  background: var(--gx-surface) !important;
+  border-color: var(--gx-border) !important;
+}
+
+#toolbar-down {
+  color: var(--gx-muted);
+}
+
+#about-dialog {
+  font-family: var(--gx-font);
+  color: var(--gx-text);
+}
+#about-dialog-header {
+  background: var(--gx-surface-2);
+}
+#about-dialog #product-name {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+#sidebar-dock-wrapper,
+#navigator-dock-wrapper,
+#quickfind-dock-wrapper {
+  font-family: var(--gx-font);
+  border-color: var(--gx-border) !important;
+}
+
+.jsdialog-container,
+.lokdialog_container,
+.ui-dialog {
+  font-family: var(--gx-font);
+}
+
+/* ————————————————————————————————————————————————
+ * Ask AI (selection → LLM → comment)
+ * ———————————————————————————————————————————————— */
+
+.gx-ask-ai-ctx {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--gx-border);
+  border-radius: var(--gx-radius-sm);
+  background: var(--gx-surface);
+  color: var(--gx-text);
+  font: 600 12px/1 var(--gx-font);
+  letter-spacing: 0.01em;
+  cursor: pointer;
+}
+
+.gx-ask-ai-ctx:hover {
+  border-color: var(--gx-accent);
+  color: var(--gx-accent);
+  background: var(--gx-accent-soft);
+}
+
+.gx-ai-modal[hidden] {
+  display: none !important;
+}
+
+.gx-ai-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--gx-font);
+}
+
+.gx-ai-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.42);
+}
+
+.gx-ai-panel {
+  position: relative;
+  z-index: 1;
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  background: var(--gx-surface);
+  color: var(--gx-text);
+  border: 1px solid var(--gx-border);
+  border-radius: var(--gx-radius);
+  box-shadow: 0 16px 48px rgba(15, 23, 42, 0.18);
+  display: flex;
+  flex-direction: column;
+}
+
+.gx-ai-head,
+.gx-ai-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--gx-border);
+}
+
+.gx-ai-foot {
+  border-bottom: 0;
+  border-top: 1px solid var(--gx-border);
+  justify-content: flex-end;
+}
+
+.gx-ai-head h2 {
+  margin: 0;
+  flex: 1;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.gx-ai-x {
+  border: 0;
+  background: transparent;
+  color: var(--gx-muted);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.gx-ai-body {
+  padding: 14px 16px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gx-ai-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gx-muted);
+  margin-top: 4px;
+}
+
+.gx-ai-ta,
+.gx-ai-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--gx-border);
+  border-radius: var(--gx-radius-sm);
+  background: var(--gx-surface-2);
+  color: var(--gx-text);
+  font: 13px/1.45 var(--gx-font);
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.gx-ai-selection {
+  color: #334155;
+  min-height: 72px;
+}
+
+.gx-ai-reply {
+  min-height: 110px;
+  background: #fff;
+}
+
+.gx-ai-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 4px;
+}
+
+.gx-ai-status {
+  font-size: 12px;
+  color: var(--gx-muted);
+}
+
+.gx-ai-status.gx-err {
+  color: var(--gx-danger);
+}
+
+.gx-ai-btn {
+  border: 1px solid var(--gx-border);
+  background: var(--gx-surface);
+  color: var(--gx-text);
+  border-radius: var(--gx-radius-sm);
+  padding: 8px 14px;
+  font: 600 13px/1 var(--gx-font);
+  cursor: pointer;
+}
+
+.gx-ai-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.gx-ai-btn-primary {
+  border-color: var(--gx-accent);
+  background: var(--gx-accent);
+  color: #fff;
+}
+
+.gx-ai-btn-primary:hover:not(:disabled) {
+  background: var(--gx-accent-dark);
 }

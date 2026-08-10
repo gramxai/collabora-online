@@ -1,0 +1,33 @@
+      <!-- GramX chrome: static so it paints before branding.js. Do not add
+           style= attributes — Collabora CSP blocks them. -->
+      <header id="gx-appbar" role="banner">
+        <span class="gx-ab-brand" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17">
+            <path fill="currentColor" d="M6 2h8l6 6v14H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7.5 1.8V9H19l-5.5-5.2z"/>
+          </svg>
+        </span>
+        <div class="gx-ab-doc">
+          <span class="gx-ab-name" id="gx-ab-name">GramX Docs</span>
+          <span class="gx-ab-state" id="gx-ab-state" data-state="unknown"></span>
+        </div>
+        <div class="gx-ab-spacer"></div>
+        <div class="gx-ab-right" id="gx-ab-right">
+          <button type="button" id="gx-review-record" class="gx-ab-btn" aria-pressed="false" title="Review (Record) — turn on track changes">
+            <span class="gx-dot" aria-hidden="true"></span>
+            <span class="gx-ab-btn-label">Review</span>
+          </button>
+          <button type="button" id="gx-changes-btn" class="gx-ab-btn" aria-label="Tracked changes" title="Tracked changes">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+            </svg>
+            <span class="gx-ab-btn-label">Changes</span>
+            <span class="gx-ab-count" id="gx-ab-count">0</span>
+          </button>
+          <button type="button" id="gx-sidebar-toggle" class="gx-ab-icon" aria-label="Toggle sidebar" aria-pressed="false" title="Show sidebar">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M3 5h18v2H3V5zm0 6h12v2H3v-2zm0 6h18v2H3v-2z"/>
+              <path fill="currentColor" d="M19 9h2v10h-2z"/>
+            </svg>
+          </button>
+        </div>
+      </header>

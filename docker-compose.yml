@@ -2,8 +2,10 @@
 #
 # Build:  docker compose build
 # Run:    docker compose up -d
+# From-source A/B (port 9981):  docker compose -f docker-compose.yml -f docker-compose.src.yml up -d collabora-src
 # oCIS / on-prem (TLS proxy):  docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-# Admin:  https://localhost:9980/browser/dist/admin/admin.html
+# Admin (packages):  http://localhost:9980/browser/dist/admin/admin.html
+# Admin (from-source): http://localhost:9981/browser/dist/admin/admin.html
 #
 # The image generates a self-signed certificate on first start, so the browser
 # will warn on first visit. That is expected for local use; terminate TLS at a
@@ -23,6 +25,14 @@ services:
     image: code:26.04-local
     container_name: collabora
     restart: unless-stopped
+
+    # Match cloud: dedicated 4 vCPU / 8 GB. Compose v2 applies these
+    # limits without Swarm. Docker Desktop must have ≥ 8 GB allocated.
+    deploy:
+      resources:
+        limits:
+          cpus: "4.0"
+          memory: 8G
 
     ports:
       # Bound to loopback only: the admin console is reachable here, so do not
@@ -59,14 +69,16 @@ services:
       # ssl.termination=false
       #   No TLS reverse proxy in this file. For oCIS/on-prem use
       #   docker-compose.prod.yml (ssl.termination=true + server_name).
-      # num_prespawn_children=1
-      #   Idle LibreOffice kits sit in RAM. 1 is enough for low usage / 4 GB;
-      #   2+ wastes memory before anyone opens a document.
-      # memproportion=50
-      #   Collabora may use at most 50% of host (or cgroup) RAM, then unloads
-      #   idle docs. Default 80% OOMs a 4 GB box shared with oCIS.
-      # per_document.max_concurrency=2
-      #   Threads per open document. Default 4 oversubscribes a 2-vCPU host.
+      # Sized to match cloud: dedicated 4 vCPU / 8 GB Collabora box.
+      # num_prespawn_children=2
+      #   Idle LibreOffice kits sit in RAM. 2 is fine on 8 GB and makes the
+      #   first two document opens faster; keep at 1 only on a 4 GB host.
+      # memproportion=80
+      #   Collabora may use at most 80% of cgroup RAM (~6.4 GB of the 8 GB
+      #   limit), then unloads idle docs. Drop to 50 only if this box is
+      #   shared with oCIS or other services.
+      # per_document.max_concurrency=4
+      #   Threads per open document. Match vCPU count (default is 4).
       # per_document.idle_timeout_secs=900
       #   Drop an idle document after 15 min (default 1 h) to free RAM.
       # per_document.redlining_as_comments=true
@@ -76,8 +88,8 @@ services:
       #   Single toolbar row. 'default' is the tabbed notebookbar; GramX app
       #   bar is built to sit above compact.
       # home_mode.enable=false
-      #   true disables CODE welcome/feedback but caps 20 connections / 10
-      #   open docs. Leave false; do not use that cap in shared/prod.
+      #   Do not set true. It caps 20 connections / 10 open docs. Welcome
+      #   and feedback are stripped at image build in inject-branding.sh.
       # allow_update_popup=false
       #   Hide the in-editor "new version available" nag (CODE only).
       # fetch_update_check=0
@@ -87,9 +99,9 @@ services:
       extra_params: >-
         --o:ssl.enable=false
         --o:ssl.termination=false
-        --o:num_prespawn_children=1
-        --o:memproportion=50
-        --o:per_document.max_concurrency=2
+        --o:num_prespawn_children=2
+        --o:memproportion=80
+        --o:per_document.max_concurrency=4
         --o:per_document.idle_timeout_secs=900
         --o:per_document.redlining_as_comments=true
         --o:user_interface.mode=compact

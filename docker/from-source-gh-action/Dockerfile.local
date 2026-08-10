@@ -1,0 +1,94 @@
+# syntax=docker/dockerfile:1.4
+#
+# Plan B: compile the nested clone at <repo>/online (not Gerrit fetch).
+# co-26.04 coolwsd is built with engine gbuild, so ENGINE_ASSETS (instdir
+# only) is not enough — this builds engine from source (several hours).
+#
+#   docker build -f docker/from-source-gh-action/Dockerfile.local -t code:from-source .
+#
+# Native arch (arm64 on Apple Silicon). Needs ~40 GB free.
+
+ARG runtime_base=ubuntu:24.04
+
+FROM ubuntu:24.04 AS builder
+
+ENV BUILDDIR=/build
+ENV LOCAL_ONLINE_SRC=/build/online-src
+ENV COLLABORA_ONLINE_BRANCH=distro/collabora/co-26.04
+ENV ONLINE_EXTRA_BUILD_OPTIONS=--enable-experimental
+ENV CCACHE_DIR=/root/.ccache
+# Docker Desktop ~16 GB / 10 CPUs. Unlimited -j OOMs; 4 is a safe middle.
+ENV PARALLELISM=4
+ENV MAKEFLAGS=-j4
+
+WORKDIR /build
+
+RUN --mount=type=cache,target=/var/cache/apt apt-get update && \
+    DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC apt-get -y install libpng16-16 fontconfig adduser cpio tzdata \
+    findutils nano \
+    libcap2-bin openssl openssh-client \
+    libxcb-shm0 libxcb-render0 libxrender1 libxext6 \
+    fonts-wqy-zenhei fonts-wqy-microhei fonts-droid-fallback \
+    fonts-noto-cjk \
+    libpoco-dev python3-polib libcap-dev npm \
+    libpam-dev libzstd-dev wget git build-essential libtool \
+    libcap2-bin python3-lxml libpng-dev libcppunit-dev \
+    pkg-config fontconfig snapd chromium-browser \
+    rsync curl \
+    git build-essential zip ccache autoconf gperf nasm xsltproc flex bison \
+    uuid-dev libssl-dev libnss3-dev libnspr4-dev libffi-dev zlib1g-dev \
+    python3 libxml2-utils gettext libx11-dev libxext-dev libxrender-dev \
+    meson ninja-build
+
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x -o nodesource_setup.sh && bash nodesource_setup.sh && apt install -y nodejs
+
+RUN mkdir -p $BUILDDIR
+
+COPY docker/from-source-gh-action/ /build/
+COPY online/ /build/online-src/
+
+RUN --mount=type=cache,target=/root/.ccache bash /build/build.sh
+
+FROM ubuntu:24.04
+
+ENV LC_CTYPE=C.UTF-8
+
+RUN apt-get update \
+    && apt-get -y install libpng16-16 fontconfig adduser cpio tzdata \
+    findutils nano \
+    libcap2-bin openssl openssh-client \
+    libxcb-shm0 libxcb-render0 libxrender1 libxext6 \
+    fonts-wqy-zenhei fonts-wqy-microhei fonts-droid-fallback \
+    fonts-noto-cjk ca-certificates \
+    libnss-wrapper \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /build/instdir /
+
+COPY docker/from-source-gh-action/start-collabora-online.sh /start-collabora-online.sh
+RUN chmod +x /start-collabora-online.sh
+
+RUN setcap cap_fowner,cap_chown,cap_sys_chroot=ep /usr/bin/coolforkit-caps && \
+    setcap cap_sys_admin=ep /usr/bin/coolmount && \
+    adduser --quiet --system --group --home /opt/cool cool && \
+    rm -rf /opt/cool || true && \
+    mkdir -p /opt/cool/child-roots /opt/cool/cache && \
+    chown cool: /opt/cool && \
+    chown cool: /opt/cool/child-roots && \
+    chown cool: /opt/cool/cache && \
+    fc-cache /opt/collaboraoffice/share/fonts/truetype && \
+    coolwsd-systemplate-setup /opt/cool/systemplate /opt/collaboraoffice >/dev/null 2>&1 && \
+    touch /var/log/coolwsd.log && \
+    chown cool:cool /var/log/coolwsd.log && \
+    chown -R cool:cool /etc/coolwsd && \
+    find /opt/cool -user cool -exec chown -h 1001:1001 {} \; && \
+    usermod -u 1001 cool && groupmod -g 1001 cool && \
+    chown cool:cool /etc/coolwsd/coolwsd.xml && \
+    chmod 640 /etc/coolwsd/coolwsd.xml && \
+    chown cool:cool /etc/coolwsd && \
+    rm -rf /etc/coolwsd/proof_key* && \
+    chown cool:cool /start-collabora-online.sh
+
+EXPOSE 9980
+USER 1001
+ENTRYPOINT ["/start-collabora-online.sh"]
